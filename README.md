@@ -10,15 +10,39 @@ the exact minimum and maximum normalized mean-square energy, witnesses
 for both, and whether the conclusion changes within that range. It does
 not guess the note onset.
 
+## Run an offline example
+
+From this checkout with Python 3.10+ (no packages or downloads):
+
+```sh
+python3 -B calibration.py --wav-dir demo-wav
+python3 -B onset.py demo-wav/quiet_first.wav --window-samples 960 --start-min 0 --start-max 240 --threshold-power 3/100
+```
+
+The first command generates two synthetic WAVs. Choose a fresh output
+directory when regenerating: it will not overwrite existing WAVs.
+On Windows, use `py -3` if `python3` is not available.
+
+Expect `classification: alignment_sensitive` and `starts: 241`: the
+minimum is about −23.01 dBFS and the maximum about −10.77 dBFS. Set
+`--start-max 0` to measure only the first position (`all_below`). Or
+run the original command on `demo-wav/loud_first.wav` for a control
+that is `all_at_or_above` at every allowed start.
+
+For your own clip, replace the WAV path and choose the intended start
+range and window in samples. Input must be mono, uncompressed PCM16
+WAV (up to 8,000,000 frames); no conversion is performed. At 48 kHz,
+960 samples is 20 ms and 240 samples is 5 ms. Recalculate for other
+rates. `3/100` is a normalized mean-square power threshold, not dBFS
+or an amplitude threshold. This demo threshold is not a standard
+or a perceptual cutoff.
+
+To reproduce the tests and compare the calibration with its baseline:
+
 ```sh
 python3 -B -m unittest -q
 python3 -B calibration.py | diff -u observed-calibration.json -
-python3 -B onset.py clip.wav --window-samples 960 --start-min 0 --start-max 240 --threshold-power 3/100
 ```
-
-At 48 kHz, 960 samples is 20 ms and 240 samples is 5 ms. Choose those
-values yourself based on the intended time alignment and question.
-Do not apply the same sample counts to a different sample rate.
 
 ## Measurement contract
 
