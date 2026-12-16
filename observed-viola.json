@@ -1,0 +1,34 @@
+{
+  "frames": 12451,
+  "interpretation": "file-relative origin, not annotated onset",
+  "nominal_start": 441,
+  "sample_rate": 44100,
+  "source_sha256": "13c6173490b9eb89acc9892ae3b920495744045369a33ecc7f2ccb3b5581aa99",
+  "start_max": 661,
+  "start_min": 221,
+  "thresholds": {
+    "1/1000": {
+      "classification": "all_below",
+      "max_dbfs": -30.155537,
+      "max_power": "913723375/947040288768",
+      "max_start": 308,
+      "min_dbfs": -31.4298,
+      "min_power": "56781541/78920024064",
+      "min_start": 598,
+      "starts": 441,
+      "threshold": "1/1000"
+    },
+    "1/1250": {
+      "classification": "alignment_sensitive",
+      "max_dbfs": -30.155537,
+      "max_power": "913723375/947040288768",
+      "max_start": 308,
+      "min_dbfs": -31.4298,
+      "min_power": "56781541/78920024064",
+      "min_start": 598,
+      "starts": 441,
+      "threshold": "1/1250"
+    }
+  },
+  "window": 882
+}

@@ -1,0 +1,44 @@
+{
+  "clips": {
+    "loud_first": {
+      "classification": "all_at_or_above",
+      "first_at_or_above_sample": 0,
+      "max_power": "64390327/201326592",
+      "max_start": 0,
+      "min_power": "64390327/201326592",
+      "min_start": 0,
+      "nominal_dbfs": -4.950805,
+      "pcm16le_sha256": "f99406af96cbf455cddbaa3630e172a96b51a93cbc6e520a8b1f04067880cf27",
+      "starts": 241,
+      "starts_below": 0,
+      "threshold": "3/100",
+      "trim_5ms_dbfs": -4.950805
+    },
+    "quiet_first": {
+      "classification": "alignment_sensitive",
+      "first_at_or_above_sample": 81,
+      "max_power": "4314151909/51539607552",
+      "max_start": 240,
+      "min_power": "64390327/12884901888",
+      "min_start": 0,
+      "nominal_dbfs": -23.012605,
+      "pcm16le_sha256": "2a824f6a29be6bd7aef70d8999b236e93171d5563b2ac008648cc05391b2f888",
+      "starts": 241,
+      "starts_below": 81,
+      "threshold": "3/100",
+      "trim_5ms_dbfs": -10.772457
+    }
+  },
+  "nominal_power_ratio_loud_to_quiet": 64,
+  "same_sample_multiset": true,
+  "sample_count": 6000,
+  "sample_rate": 48000,
+  "shared_full_power": "21699540199/80530636800",
+  "shared_peak_abs_pcm16": 26208,
+  "start_range_inclusive": [
+    0,
+    240
+  ],
+  "threshold_power": "3/100",
+  "window_samples": 960
+}

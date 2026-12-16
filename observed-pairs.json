@@ -1,0 +1,41 @@
+{
+  "all_allowed_starts": {
+    "classification": "alignment_sensitive",
+    "max_power": "1/8",
+    "max_start": 0,
+    "min_power": "0",
+    "min_start": 1,
+    "starts": 3,
+    "threshold": "1/16"
+  },
+  "endpoints_only": [
+    "all_at_or_above",
+    "all_at_or_above"
+  ],
+  "independent": {
+    "max_b_minus_a": "9/64",
+    "max_starts": [
+      0,
+      1
+    ],
+    "min_b_minus_a": "-1/64",
+    "min_starts": [
+      1,
+      0
+    ],
+    "model": "independent_offsets"
+  },
+  "shared": {
+    "max_b_minus_a": "5/64",
+    "max_starts": [
+      1,
+      1
+    ],
+    "min_b_minus_a": "3/64",
+    "min_starts": [
+      0,
+      0
+    ],
+    "model": "shared_offset"
+  }
+}

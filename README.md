@@ -1,2 +1,88 @@
-# onsetwitness
-Audit note-attack energy without hiding sample-alignment uncertainty.
+# OnsetWitness
+
+**Two clips can contain exactly the same samples and have the same peak and
+RMS, yet start at very different levels. A few milliseconds of alignment
+uncertainty can even change the verdict.**
+
+OnsetWitness is an offline checker for one annotated onset window.
+Given a range of plausible start samples and a window length, it reports
+the exact minimum and maximum normalized mean-square energy, witnesses
+for both, and whether the conclusion changes within that range. It does
+not guess the note onset.
+
+```sh
+python3 -B -m unittest -q
+python3 -B calibration.py | diff -u observed-calibration.json -
+python3 -B onset.py clip.wav --window-samples 960 --start-min 0 --start-max 240 --threshold-power 3/100
+```
+
+At 48 kHz, 960 samples is 20 ms and 240 samples is 5 ms. Choose those
+values yourself based on the intended time alignment and question.
+Do not apply the same sample counts to a different sample rate.
+
+## Measurement contract
+
+- Input WAV is mono, uncompressed PCM16. Use an explicit origin, sample
+  rate, entire window length and signed integer samples; no resampling,
+  padding, normalization, clipping repair, or format guessing.
+- A window covers `[start,start+length)`. The start range is inclusive.
+  Starts outside the input are invalid; silently shortening windows
+  changes the measurement.
+- Power is exact `sum(sample²)/(length×32768²)`; displayed dBFS is
+  `10 log10(power)` (zero has no finite dBFS). A full-scale sine is
+  approximately −3 dBFS in this convention, with no sine-reference
+  adjustment. Classify using the exact power threshold, not rounded dB.
+- All-at-or-above and all-below are definite only under the supplied
+  bounds. When thresholds split the allowed positions, the result is
+  alignment-sensitive. Threshold equality is on the at-or-above side.
+- The Python API can compare two aligned clips under explicitly
+  **shared offsets** or **independent offsets**. These assumptions
+  differ. For one-sample windows on A=[8192,16384] and B=[16384,24576],
+  shared offset yields B−A in [3/16,5/16], while independent offsets
+  allow equality and a maximum difference of 1/2.
+
+A rolling sum evaluates every allowed start without recomputing the
+window. The exact repeatability is about digital energy and a declared
+decision, not our ability to hear an attack. A breath, rest, softly
+intended note or prior event can change the metric. This tool does not
+replace perception tests, diagnose defects without a reference, identify
+notes, measure loudness, or synchronize tracks. For comparison,
+[mir_eval onset metrics](https://mir-eval.readthedocs.io/stable/api/onset.html)
+evaluate the placement of onset events rather than this energy check.
+
+## Controls and measured outside source
+
+- The original 125 ms tone pair contains exactly the same PCM16 samples in
+  a different order. Whole-clip RMS and peak match exactly; the nominal
+  20 ms windows have a power ratio of **64**, about **18.06 dB**.
+  Under an explicitly chosen power threshold of 3/100, the quiet-first clip
+  fails at offset zero, but has both passing and failing windows when
+  offsets 0…240 are allowed. The loud-first control passes every offset.
+  An optional `python3 -B calibration.py --wav-dir NEW_DIRECTORY`
+  generates these tones locally, without audio bundled in the repo.
+- [observed-pairs.json](observed-pairs.json) includes a case where both ends
+  of the allowed alignment range pass but the middle fails. A second
+  case has a strictly positive B−A difference under shared offsets,
+  yet can reverse under independent offsets; it is not enough to
+  subtract one pair of same-direction extrema.
+- A [CC0 VSCO2 Community Edition viola pizzicato recording](https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/pizz/ViolaEns_pizz_B4_v1_rr1.wav)
+  supplies an external PCM control. At 44.1 kHz, testing 441 starts around
+  sample 441 with a 20 ms window gives −31.43 to −30.16 dBFS. This is
+  below a stated 1/1000 power threshold throughout, but sensitive at
+  the deliberately contrasting threshold 1/1250. Sample 441 is a
+  **file-time origin**, not the ground-truth onset of this note. Decoding
+  explicitly keeps the left channel and discards eight low-order bits
+  to match PCM16. The [upstream license](https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/LICENSE)
+  is unchanged; the sample is not redistributed here.
+
+```sh
+curl -fL 'https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/pizz/ViolaEns_pizz_B4_v1_rr1.wav' -o viola.wav
+python3 -B replay_viola.py viola.wav | diff -u observed-viola.json -
+python3 -B witness_pairs.py | diff -u observed-pairs.json -
+```
+
+The motivation came from an upstream [Chimera short-note timing fix](https://github.com/jamesondh/chimera-vocal-synth/pull/129)
+where the contribution thread reported same-gain whole-note RMS for a
+second 125 ms note. Those values motivate an explicit scoring window;
+they are not our synthetic onset numbers or a published experiment on
+listener perception. We did not measure or republish those recordings.
