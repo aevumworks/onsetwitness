@@ -110,3 +110,40 @@ where the contribution thread reported same-gain whole-note RMS for a
 second 125 ms note. Those values motivate an explicit scoring window;
 they are not our synthetic onset numbers or a published experiment on
 listener perception. We did not measure or republish those recordings.
+
+## AAC stream-copy can retain payloads while changing the time origin
+
+Before comparing a clipped or remuxed recording at the same sample
+offset, verify whether decoder priming is still represented.
+[FFmpeg packet side data](https://www.ffmpeg.org/doxygen/7.1/group__lavc__packet__side__data.html)
+can carry an initial skip count. An optional offline replay creates
+one invented impulse, encodes it once, and stream-copies the AAC
+from M4A to ADTS and back to M4A:
+
+```sh
+python -B replay_aac_priming.py
+```
+
+Actual FFmpeg/ffprobe 7.1.6, mono 48 kHz, an impulse at sample 2048
+of 8192 samples:
+
+| Representation | AAC packets | Initial skip | Decoded samples | Peak sample index |
+| --- | ---: | ---: | ---: | ---: |
+| Original M4A | 9 | 1024 | 8192 | 2048 |
+| ADTS transport | 9 | 0 | 9216 | 3072 |
+| Round-trip M4A | 9 | 0 | 9216 | 3072 |
+
+All nine AAC payload SHA-256 values match between the two M4A
+files in order, despite the 1024-sample (about 21.33 ms) decoded
+origin shift. The ADTS and round-trip decoded PCM are identical;
+removing the first 1024 samples from the round-trip PCM yields
+byte-identical PCM to the original *decoded* M4A. This does not
+compare the lossy AAC result to the uncompressed source.
+
+The replay uses temporary synthetic audio only and records no voice.
+It does not imply all AAC streams have this priming count, every
+container preserves the same metadata, or all players expose the
+same presentation timeline. For onset measurements, prefer an
+independently established sample origin, not a fixed 1024-sample trim
+or payload equality alone. The optional integration test is pinned
+to FFmpeg 7.1.6; the script can be run separately with other versions.
