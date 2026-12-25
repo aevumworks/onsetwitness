@@ -147,3 +147,35 @@ same presentation timeline. For onset measurements, prefer an
 independently established sample origin, not a fixed 1024-sample trim
 or payload equality alone. The optional integration test is pinned
 to FFmpeg 7.1.6; the script can be run separately with other versions.
+
+## A sample-peak-safe file can exceed full scale after resampling
+
+The native [resampling replay](replay_resample_peaks.py) constructs two
+one-second, mono 48 kHz int16 **nonmusical calibration signals**, each
+repeating the four samples `[a,a,-a,-a]`. The same authored sample
+pattern is measured at low and higher amplitude. FFmpeg 7.1.6 converts
+to float, resamples at 192 kHz with its default resampler, and separately
+writes float and 16-bit integer PCM. No source sample is at an integer
+rail. Actual results:
+
+| Source sample peak (normalized) | Float 4× oversampled peak | Float interior peak | Float samples outside ±1 | Converted int16 rail samples |
+| ---: | ---: | ---: | ---: | ---: |
+| 0.396729 | 0.601200 | 0.561060 | 0 | 0 |
+| 0.799988 | 1.212297 | 1.131355 | 71,995 | 71,995 |
+
+The higher-amplitude fixture exceeds full scale even after excluding
+1,000 oversampled samples at each edge. All 71,995 float samples outside
+±1 become integer rail values in the paired conversion; the low-level
+control does not. The source sample peak alone cannot certify adequate
+headroom for a later resampling/conversion stage. Separately, FFmpeg's
+actual `ebur128=peak=true` summary reported about -4.4 and +1.7 dBFS
+for these two test inputs. This experiment's explicit 4× float
+resampling measurement is not a standards-conformance true-peak meter,
+listening-quality measure or guarantee for other resamplers and settings.
+The test signals are generated only in temporary local files; the source
+bytes remain unchanged, and no commercial audio is used.
+
+```sh
+python replay_resample_peaks.py
+python -m unittest test_resample_peaks -v
+```
