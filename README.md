@@ -204,3 +204,45 @@ other resamplers, encoding, stereo/downmixing or later processing.
 The actual command is tested with Chinese/space paths, silence, two
 nonmusical calibration amplitudes, an unsupported stereo input and
 unchanged source bytes.
+
+## Equal stereo channel levels can disappear in mono
+
+A local calibration compares two-channel PCM16 signals with exactly
+equal nonzero sample-square sums per channel. The left signal is
+fixed deterministic nonmusical noise; the right is identical,
+opposite, or switches from identical to opposite halfway through.
+The actual FFmpeg 7.1.6 `-ac 1` conversion and explicit equal-weight
+`pan=mono|c0=0.5*c0+0.5*c1` both produced the following for 4,096
+48 kHz authored frames:
+
+| Right channel relation | Nonzero mono samples | Energy retained vs. mean channel energy |
+| --- | ---: | ---: |
+| Identical | 4096 | 1 |
+| Opposite | 0 | 0 |
+| Same first half, opposite second half | 2048 | 1/2 |
+
+The last case retains half the total energy but the entire second block
+is silent in mono. Equal stereo RMS is not evidence of mono compatibility.
+This does not characterize speech, listening quality, microphone
+alignment, all FFmpeg downmix policies, or all channel layouts.
+
+The [read-only reviewer](mono_sum_review.py) computes the exact
+rational ratio `sum((L+R)^2) / (2 * sum(L^2+R^2))` for a declared
+equal-weight mix, globally and in nonoverlapping blocks. Specify
+block length in frames and a minimum retained ratio:
+
+```sh
+python mono_sum_review.py stereo.wav --block-frames 960 --minimum-retained 1/4
+python -m unittest test_mono_sum_review -v
+```
+
+At 48 kHz, 960 frames is 20 ms. The tool accepts trusted small stereo
+uncompressed signed PCM16 WAV, up to one million frames. It returns
+energy sums/ratios, counts of silent and below-threshold blocks,
+and the first flagged block's start sample, not PCM or audio.
+Exit 1 flags one or more non-silent stereo blocks below the declared
+ratio; exit 0 means none; exit 2 means review unavailable. All-silent
+stereo blocks are separate rather than a division by zero. The
+threshold is a user-specified mathematical criterion, not a perceptual
+or transcription threshold. Actual downstream mix coefficients and
+processing may differ. It never modifies the source.

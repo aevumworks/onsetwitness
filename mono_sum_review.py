@@ -1,0 +1,68 @@
+"""Review equal-weight mono-sum cancellation in a trusted stereo PCM16 WAV."""
+import argparse
+from fractions import Fraction
+import json
+from pathlib import Path
+import struct
+import wave
+
+MAX_FRAMES=1_000_000
+
+
+def assess(raw,block_frames,minimum):
+    if (len(raw)%4 or not 0<len(raw)//4<=MAX_FRAMES
+            or type(block_frames) is not int or not 1<=block_frames<=MAX_FRAMES
+            or not 0<=minimum<=1):raise ValueError("invalid sample budget, block, or threshold")
+    n=len(raw)//4
+    total_l=total_r=total_mix=0
+    low=silent=blocks=0;first_low=None;worst=None;block_l=block_r=block_mix=0
+    for i,(l,r) in enumerate(struct.iter_unpack("<hh",raw),1):
+        block_l+=l*l;block_r+=r*r;block_mix+=(l+r)**2
+        if i%block_frames==0 or i==n:
+            total_l+=block_l;total_r+=block_r;total_mix+=block_mix
+            if block_l+block_r==0:silent+=1
+            else:
+                value=Fraction(block_mix,2*(block_l+block_r))
+                worst=value if worst is None else min(worst,value)
+                if value<minimum:
+                    low+=1
+                    if first_low is None:first_low=blocks*block_frames
+            blocks+=1
+            block_l=block_r=block_mix=0
+    ratio=Fraction(total_mix,2*(total_l+total_r)) if total_l+total_r else None
+    return {"frames":n,"block_frames":block_frames,"blocks":blocks,
+            "left_sample_square_sum":total_l,"right_sample_square_sum":total_r,
+            "mean_channel_power_ratio_retained":str(ratio) if ratio is not None else None,
+            "minimum_non_silent_block_ratio":str(worst) if worst is not None else None,
+            "minimum_declared_ratio":str(minimum),"blocks_below":low,
+            "silent_blocks":silent,"first_below_start_frame":first_low}
+
+
+def inspect(path,block_frames,minimum):
+    path=Path(path)
+    if not path.is_file() or path.stat().st_size>4*MAX_FRAMES+65536:
+        raise ValueError("need small trusted local WAV")
+    with wave.open(str(path),"rb") as f:
+        n=f.getnframes()
+        if f.getnchannels()!=2 or f.getsampwidth()!=2 or f.getcomptype()!="NONE" or not 0<n<=MAX_FRAMES:
+            raise ValueError("need two-channel uncompressed PCM16")
+        raw=f.readframes(n)
+        if len(raw)!=4*n:raise ValueError("truncated WAV")
+        return {"sample_rate":f.getframerate(),**assess(raw,block_frames,minimum)}
+
+
+def main(argv=None):
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("wav",type=Path);p.add_argument("--block-frames",type=int,required=True)
+    p.add_argument("--minimum-retained",required=True,help="ratio 0..1, e.g. 1/4")
+    a=p.parse_args(argv)
+    try:
+        if len(a.minimum_retained)>32:raise ValueError("threshold too long")
+        r=inspect(a.wav,a.block_frames,Fraction(a.minimum_retained))
+    except (ValueError,OSError,wave.Error,EOFError,ZeroDivisionError) as exc:
+        p.exit(2,f"Review unavailable: {type(exc).__name__}\n")
+    print(json.dumps(r,indent=2))
+    return int(r["blocks_below"]>0)
+
+
+if __name__=="__main__":raise SystemExit(main())
