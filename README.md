@@ -179,3 +179,28 @@ bytes remain unchanged, and no commercial audio is used.
 python replay_resample_peaks.py
 python -m unittest test_resample_peaks -v
 ```
+
+### Check a local WAV's headroom under the same explicit 4× resampling
+
+```sh
+python resample_headroom.py approved.wav
+```
+
+The read-only source command accepts a small mono signed PCM16 WAV
+(8–48 kHz, at most 1,000,000 frames and 2 MiB). It first validates the
+PCM with the existing reader, then passes those bytes to the installed
+FFmpeg resampler via local pipes, retaining float output so integer
+conversion cannot conceal excursions outside ±1. No audio file is
+written and no audio or filename appears in the JSON report. It reports
+source sample peak and rail count separately from the measured 4× float
+peak, dBFS and number of resampled samples outside full scale.
+
+Exit 1 means at least one measured float sample exceeds full scale;
+0 means this particular resampling stayed at or below full scale; 2 means
+this bounded measurement is unavailable. A source sample at an integer
+rail alone is not proof of earlier clipping. A successful result is not
+a compliance or true-peak certificate, or a guarantee for playback,
+other resamplers, encoding, stereo/downmixing or later processing.
+The actual command is tested with Chinese/space paths, silence, two
+nonmusical calibration amplitudes, an unsupported stereo input and
+unchanged source bytes.
