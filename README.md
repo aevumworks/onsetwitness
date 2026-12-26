@@ -327,3 +327,42 @@ live playback, inter-agent mixing, backpressure, interruption or
 reordering. A real streaming system must preserve track identity,
 ordered bytes, partial sample framing and resampler lifecycle and must
 separately measure those timing and concurrency properties.
+
+## A duplicate RIFF data chunk can change the onset verdict by decoder
+
+The input contract now rejects ambiguous RIFF/WAVE chunk inventories before
+PCM decoding. This is separate from sample alignment: two native decoders
+can choose different bytes even when the reported rate, sample count and
+window are the same.
+
+```sh
+python -B -m unittest -v test_riff_extent
+```
+
+The replay constructs tiny, nonmusical, mono 48 kHz PCM16 files with
+four zero samples or four samples of value 24000. On CPython 3.12.16
+`wave` and FFmpeg 7.1.6:
+
+| Synthetic RIFF layout | Python samples | FFmpeg samples |
+| --- | --- | --- |
+| One quiet data chunk | 4 zero | 4 zero |
+| Quiet data then loud data inside RIFF | 4 zero | 4 × 24000 |
+| Loud data then quiet data inside RIFF | 4 × 24000 | 4 zero |
+| Quiet RIFF followed by a loud chunk outside declared extent | 4 zero | 4 × 24000 |
+
+All controls were decoded successfully by the respective native decoders.
+For the same four-sample window at offset zero and threshold power 1/10,
+the three ambiguous controls reverse the classification. This is a
+deliberately malformed or ambiguous fixture, not evidence that ordinary
+single-data-chunk WAVs disagree or that either runtime has a general defect.
+
+The checker requires exactly one `fmt ` and one `data` chunk, in that order,
+the declared RIFF extent matching the file length, complete padded chunk
+boundaries, and consistent mono PCM16 block alignment and byte rate.
+Ordinary ancillary chunks (including padded odd-sized JUNK chunks) remain
+allowed; incomplete, duplicate, inconsistent or trailing chunks fail
+before measurement. The maximum frame count is unchanged and the chunk
+inventory is bounded at 10,000 entries. The validation and native read use
+the same open file on a quiet local source, not an atomic snapshot.
+The optional native replay is calibrated to FFmpeg 7.1.6. No audio
+recording, perception result, arbitrary WAVE format or recovery claim.

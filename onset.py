@@ -3,6 +3,7 @@ import argparse
 from fractions import Fraction
 import json
 from math import log10
+import os
 from pathlib import Path
 import struct
 import wave
@@ -10,19 +11,58 @@ import wave
 FULL_SCALE_SQUARED=32768**2
 MAX_FRAMES=8_000_000
 
+def check_riff(stream):
+    """Require an unambiguous bounded PCM16 chunk layout before decoding."""
+    header = stream.read(12)
+    if len(header) != 12 or header[:4] != b"RIFF" or header[8:] != b"WAVE":
+        raise ValueError("expected little-endian RIFF/WAVE")
+    end = 8 + struct.unpack_from("<I", header, 4)[0]
+    if end != os.fstat(stream.fileno()).st_size:
+        raise ValueError("RIFF declared extent differs from file length")
+    seen = set()
+    count = 0
+    while stream.tell() < end:
+        count += 1
+        if count > 10000 or end - stream.tell() < 8:
+            raise ValueError("invalid or excessive RIFF chunk inventory")
+        kind, size = struct.unpack("<4sI", stream.read(8))
+        start = stream.tell()
+        next_chunk = start + size + (size % 2)
+        if next_chunk > end:
+            raise ValueError("truncated RIFF chunk")
+        if kind in (b"fmt ", b"data"):
+            if kind in seen:
+                raise ValueError("duplicate RIFF fmt or data chunk")
+            seen.add(kind)
+            if kind == b"fmt ":
+                if size < 16:
+                    raise ValueError("truncated RIFF format chunk")
+                _, channels, rate, byte_rate, align, bits = struct.unpack("<HHIIHH", stream.read(16))
+                if channels != 1 or bits != 16 or align != 2 or rate <= 0 or byte_rate != rate * align:
+                    raise ValueError("inconsistent mono PCM16 format declaration")
+            elif b"fmt " not in seen or size % 2 or not 0 < size <= 2 * MAX_FRAMES:
+                raise ValueError("invalid or unsupported PCM16 data chunk extent")
+        stream.seek(next_chunk)
+    if seen != {b"fmt ", b"data"}:
+        raise ValueError("expected exactly one fmt and one data chunk")
+    stream.seek(0)
+
+
 def read_wav(path):
-    """Read little-endian, mono, PCM16 RIFF WAV; fail on truncation."""
+    """Read one unambiguous little-endian, mono, PCM16 RIFF WAV."""
     try:
-        with wave.open(str(path),"rb") as f:
-            if f.getnchannels()!=1 or f.getsampwidth()!=2 or f.getcomptype()!="NONE":
-                raise ValueError("expected mono, uncompressed 16-bit PCM WAV")
-            frames,rate=f.getnframes(),f.getframerate()
-            if not 0<frames<=MAX_FRAMES or rate<=0:
-                raise ValueError("unsupported WAV duration or sample rate")
-            raw=f.readframes(frames+1)
-            if len(raw)!=2*frames:
-                raise ValueError("truncated or inconsistent PCM data")
-    except (wave.Error,EOFError) as e:
+        with open(path, "rb") as source:
+            check_riff(source)
+            with wave.open(source, "rb") as f:
+                if f.getnchannels()!=1 or f.getsampwidth()!=2 or f.getcomptype()!="NONE":
+                    raise ValueError("expected mono, uncompressed 16-bit PCM WAV")
+                frames,rate=f.getnframes(),f.getframerate()
+                if not 0<frames<=MAX_FRAMES or rate<=0:
+                    raise ValueError("unsupported WAV duration or sample rate")
+                raw=f.readframes(frames+1)
+                if len(raw)!=2*frames:
+                    raise ValueError("truncated or inconsistent PCM data")
+    except (wave.Error,EOFError,struct.error) as e:
         raise ValueError("invalid or unsupported WAV") from e
     return rate, [i for (i,) in struct.iter_unpack("<h",raw)]
 
