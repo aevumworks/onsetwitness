@@ -4,9 +4,7 @@ import json
 import os
 import struct
 from pathlib import Path
-from onset import check_riff
-
-PCM_GUID = bytes.fromhex('0100000000001000800000aa00389b71')
+from onset import check_riff, PCM_GUID
 ROLES = {0: 'unspecified', 1: 'FL', 2: 'FR', 4: 'FC', 8: 'LFE'}
 
 

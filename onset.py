@@ -10,6 +10,7 @@ import wave
 
 FULL_SCALE_SQUARED=32768**2
 MAX_FRAMES=8_000_000
+PCM_GUID=bytes.fromhex("0100000000001000800000aa00389b71")
 
 def check_riff(stream):
     """Require an unambiguous bounded PCM16 chunk layout before decoding."""
@@ -37,9 +38,18 @@ def check_riff(stream):
             if kind == b"fmt ":
                 if size < 16:
                     raise ValueError("truncated RIFF format chunk")
-                _, channels, rate, byte_rate, align, bits = struct.unpack("<HHIIHH", stream.read(16))
+                tag, channels, rate, byte_rate, align, bits = struct.unpack("<HHIIHH", stream.read(16))
                 if channels != 1 or bits != 16 or align != 2 or rate <= 0 or byte_rate != rate * align:
                     raise ValueError("inconsistent mono PCM16 format declaration")
+                if tag == 65534:
+                    if size != 40:
+                        raise ValueError("unsupported extensible PCM16 format size")
+                    extra,valid,_mask,guid=struct.unpack("<HHI16s",stream.read(24))
+                    if extra != 22 or valid != 16 or guid != PCM_GUID:
+                        raise ValueError("expected exactly 16 valid bits in the extensible PCM16 format")
+                elif tag != 1:
+                    raise ValueError("expected integer PCM WAV format")
+
             elif b"fmt " not in seen or size % 2 or not 0 < size <= 2 * MAX_FRAMES:
                 raise ValueError("invalid or unsupported PCM16 data chunk extent")
         stream.seek(next_chunk)

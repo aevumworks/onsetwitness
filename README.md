@@ -402,3 +402,38 @@ measure playback routing, change metadata, validate the intended speaker,
 or compare audio payloads; use the separate PCM energy test and the
 actual delivery pipeline for those questions. The native routing regression
 requires FFmpeg and Python 3.12+; the declaration contract tests do not.
+
+## A 16-bit container is not necessarily a full-width PCM16 declaration
+
+The mono energy audit now also requires exactly 16 valid bits when the
+format is WAVE_FORMAT_EXTENSIBLE: the integer PCM subtype, 40-byte
+format payload and 22-byte extension must match. Ordinary integer PCM
+with the existing 16-bit container layout remains supported.
+A correctly authored 12-valid-bit signal is outside this full-width
+audit's declared scope; rejecting it does not mean that file is invalid.
+
+```sh
+python -B -m unittest test_extensible_valid_bits -v
+```
+
+Actual native controls use identical four synthetic nonmusical signed
+sample words `[0, 7, -7, 16]` at 48 kHz. CPython 3.12.16's ordinary
+`wave` reader accepts all four header variants and returns the same raw
+words. FFmpeg 7.1.6-0+deb13u1 decoded them as follows:
+
+| Extensible valid bits | FFmpeg exit | Decoded PCM16 words | FFmpeg reported error |
+| --- | ---: | --- | --- |
+| 16 | 0 | 0, 7, −7, 16 | no |
+| 12, nonzero low padding | 0 | 0, 7, −7, 16 | no |
+| 0 | 0 | 0, 7, −7, 16 | no |
+| 17, exceeds container | 0 | 1792, −7 | yes |
+
+The malformed 17-bit declaration even caused the native FFmpeg probe to
+report a 24-bit PCM codec, whereas the Python reader still returned four
+16-bit words. The output count changed and FFmpeg's exit status alone
+did not establish a clean decode. These malformed/inconsistent controls
+are not proof that valid ordinary WAVs disagree. The stricter full-width
+audit refuses the 12/0/17 declarations before reading sample words,
+including a clean zero-padding 12-bit control, and still accepts the
+valid 16-bit one. No repair, rescaling, playback, intended-signal claim
+or broad WAV-conformance certification is implied.
