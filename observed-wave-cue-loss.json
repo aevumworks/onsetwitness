@@ -1,0 +1,33 @@
+{
+  "scope": "mono_pcm16_cue_and_label_receipt",
+  "matches": false,
+  "same_pcm": true,
+  "same_cues": false,
+  "expected": {
+    "sample_rate": 8000,
+    "sample_frames": 8000,
+    "pcm_sha256": "f85f2c34eb2843d2aa5951ee6e8e76985655b2e3ae2cbdd76bdfd654ecf19997",
+    "cues": {
+      "1": {
+        "sample_offset": 1000,
+        "label": "Intro"
+      },
+      "2": {
+        "sample_offset": 2000,
+        "label": "Cut"
+      }
+    }
+  },
+  "received": {
+    "sample_rate": 8000,
+    "sample_frames": 8000,
+    "pcm_sha256": "f85f2c34eb2843d2aa5951ee6e8e76985655b2e3ae2cbdd76bdfd654ecf19997",
+    "cues": {}
+  },
+  "missing_ids": [
+    "1",
+    "2"
+  ],
+  "added_ids": [],
+  "changed": []
+}

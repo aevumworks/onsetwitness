@@ -437,3 +437,33 @@ audit refuses the 12/0/17 declarations before reading sample words,
 including a clean zero-padding 12-bit control, and still accepts the
 valid 16-bit one. No repair, rescaling, playback, intended-signal claim
 or broad WAV-conformance certification is implied.
+
+## Identical WAV samples do not establish preserved editing markers
+
+A one-second synthetic silent PCM16 mono WAV (8,000 samples at 8 kHz)
+contains two RIFF `cue ` points, at samples 1,000 and 2,000, named
+`Intro` and `Cut` by `LIST/adtl/labl` entries.
+Native FFmpeg 7.1.6 reports them as two chapters at 125 ms and 250 ms.
+A successful `ffmpeg -i source.wav -c copy copy.wav` produces exactly
+the same PCM sample bytes (same SHA-256), but both cues and labels disappear;
+native ffprobe reports no chapters in the copied WAV.
+The [observed receipt](observed-wave-cue-loss.json) rejects the delivery.
+
+```sh
+python -B wave_cue_receipt.py approved.wav received.wav
+python -B -m unittest test_wave_cue_receipt -v
+```
+
+Exit 0 requires identical PCM content, rate and declared cue ID/offset/label
+mapping. Exit 1 indicates differences; exit 2 means a review is unavailable.
+The native replay creates its own synthetic WAV; no external audio is needed.
+The tests also distinguish a moved cue or changed label with identical PCM.
+
+This intentionally narrow receipt accepts a complete conventional RIFF
+mono PCM16 file of at most 32 MiB, with plain data-relative cue points
+whose position equals sample offset and explicit NUL-terminated UTF-8
+labels. It rejects ambiguous duplicate chunks/IDs, orphan labels,
+out-of-range cue points, unsupported associated data, and RF64 or
+extensible formats. This is an explicit marker/PCM receipt, not a general
+WAV validator, DAW round-trip certificate, audio quality assessment, or
+claim that every FFmpeg version discards every form of cue data.
