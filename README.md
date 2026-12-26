@@ -366,3 +366,39 @@ inventory is bounded at 10,000 entries. The validation and native read use
 the same open file on a quiet local source, not an atomic snapshot.
 The optional native replay is calibrated to FFmpeg 7.1.6. No audio
 recording, perception result, arbitrary WAVE format or recovery claim.
+
+## Separate PCM energy from declared speaker role
+
+A mono WAV may have a specific speaker role in its WAVE_FORMAT_EXTENSIBLE
+channel mask. Four tiny synthetic PCM16 fixtures had identical samples
+`[0, 16000, -16000, 0]`, rate 48 kHz, and identical onset power. Native
+CPython 3.12.16 decoded all four identically. FFmpeg 7.1.6, however,
+under this explicit named-channel routing policy,
+`pan=stereo|FL=FL+FC|FR=FR+FC`, produced:
+
+| Declared role | Left samples | Right samples |
+| --- | --- | --- |
+| Front left (FL) | Original | Zero |
+| Front right (FR) | Zero | Original |
+| Front center (FC) | Original | Original |
+| Low frequency effects (LFE) | Zero | Zero |
+
+This is a chosen routing policy, not a claim about default playback or
+whether a listener hears the clip. The original PCM power calculation
+remains correct. When an independent delivery contract specifies one of
+these roles, check the declaration separately:
+
+```sh
+python3 wave_role_review.py delivery.wav --expected-role FL
+python3 -m unittest test_wave_role_review -v
+```
+
+The checker is read-only: exit 0 matches the declared role, 1 differs,
+2 cannot review the file. Ordinary PCM and a zero mask are reported as
+`unspecified`, not assumed to be center. Only the four explicit single
+speaker masks above and the zero mask are supported here; other masks,
+non-PCM and unsupported extensible layouts are rejected. It does not
+measure playback routing, change metadata, validate the intended speaker,
+or compare audio payloads; use the separate PCM energy test and the
+actual delivery pipeline for those questions. The native routing regression
+requires FFmpeg and Python 3.12+; the declaration contract tests do not.
