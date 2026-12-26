@@ -246,3 +246,46 @@ stereo blocks are separate rather than a division by zero. The
 threshold is a user-specified mathematical criterion, not a perceptual
 or transcription threshold. Actual downstream mix coefficients and
 processing may differ. It never modifies the source.
+
+## Resetting a resampler at every audio chunk changes the result
+
+For a local mono PCM16 WAV, compare one continuous FFmpeg resampling
+with the same input split into chunks, each passed to a separate fresh
+resampler and then concatenated:
+
+```sh
+python chunk_resample_review.py input.wav --chunk-samples 1470 --to-rate 48000
+```
+
+The read-only tool reports input/output sample counts, exact rational
+cut positions versus accumulated output samples, and ordinal PCM
+differences only when the two lengths agree. Exit 0 means byte-identical
+PCM for this experiment, 1 means unequal, 2 means unavailable.
+It does not assess audibility, waveform alignment after a length
+difference, real streaming transport or speech quality. It is bounded
+to at most 64 chunks and two million input/nominal output samples.
+
+On actual FFmpeg 7.1.6 Linux, a deterministic bounded calibration
+signal (not a recording or composition) at 44.1 kHz was resampled
+to 48 kHz:
+
+| Split policy | Continuous samples | Independent chunks joined | Result |
+| --- | ---: | ---: | --- |
+| One chunk (aligned control) | 32,000 | 32,000 | Exact PCM |
+| 20 × 1,470 source samples | 32,000 | 32,000 | 467 differing ordinal samples |
+| 20 × 1,001 source samples | 21,791 | 21,800 | Nine extra samples |
+
+The 1,470-sample cuts are exactly on the target sample grid (1,600
+output samples each). In the actual aligned replay the 467 differing
+samples were within ±64 samples of the 19 internal boundaries; largest
+absolute PCM16 delta was 1,786. Matching sample count therefore does not
+prove matching filter history. The fractional-cut case also accumulates
+rounding differences as resamplers are independently finalized.
+These are particular resampler measurements, not a universal rounding
+rule or an FFmpeg bug. Use continuous resampler state for contiguous
+audio when it must match a continuous reference; verify actual output
+rather than inserting blind fixed padding or trimming.
+
+```sh
+python -m unittest test_chunk_resample_review -v
+```
