@@ -467,3 +467,23 @@ out-of-range cue points, unsupported associated data, and RF64 or
 extensible formats. This is an explicit marker/PCM receipt, not a general
 WAV validator, DAW round-trip certificate, audio quality assessment, or
 claim that every FFmpeg version discards every form of cue data.
+
+## Continuous test verification
+
+The [repository workflow](.github/workflows/test.yml) runs the
+standard-library core checks on Linux and Windows with Python 3.10/3.12.
+A separate Linux native job reports the installed FFmpeg and ffprobe
+versions, runs the full test suite and requires the actual WAV
+cue-loss replay and designated core tests to pass, rather than merely
+reporting a successful suite with skipped tests. Other observations
+explicitly calibrated to FFmpeg 7.1.6 may skip on different versions; the
+test output preserves skip counts rather than reporting those as passes.
+
+```sh
+python -B verify_tests.py
+python -B verify_tests.py --native
+```
+
+The second command requires local FFmpeg and ffprobe. All test inputs
+are synthetic (or already present in the project); no external audio or
+model/API calls are needed.

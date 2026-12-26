@@ -1,0 +1,53 @@
+"""Execute discovered tests and require explicitly designated test IDs to pass."""
+import argparse
+import json
+import shutil
+import subprocess
+import unittest
+
+CORE = (
+    "test_onset.PowerTests.test_exhaustive_start_ranges",
+    "test_riff_extent.RiffExtentTests.test_reject_ambiguous_or_inconsistent_layout_allow_metadata",
+    "test_wave_cue_receipt.WaveCueReceiptTest.test_same_pcm_changed_label_or_offset",
+    "test_verify_tests.ReceiptResultTest.test_only_actual_success_is_recorded",
+)
+NATIVE = (
+    "test_wave_cue_receipt.WaveCueReceiptTest.test_actual_ffmpeg_stream_copy_loses_cues",
+)
+
+
+class ReceiptResult(unittest.TextTestResult):
+    def __init__(self,*args,**kwargs):
+        super().__init__(*args,**kwargs)
+        self.passed=set()
+
+    def addSuccess(self,test):
+        self.passed.add(test.id())
+        super().addSuccess(test)
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--native",action="store_true")
+    args=p.parse_args()
+    if args.native:
+        for tool in ("ffmpeg","ffprobe"):
+            if not shutil.which(tool):
+                p.exit(2,f"required native tool missing: {tool}\n")
+            print(subprocess.check_output([tool,"-version"],text=True).splitlines()[0],flush=True)
+    loader=unittest.defaultTestLoader
+    if args.native:
+        suite=loader.discover(".")
+    else:
+        suite=loader.loadTestsFromNames(("test_onset",*CORE[1:]))
+    result=unittest.TextTestRunner(verbosity=2,resultclass=ReceiptResult).run(suite)
+    required=set(CORE+(NATIVE if args.native else ()))
+    missing=sorted(required-result.passed)
+    print(json.dumps({"tests":result.testsRun,"skipped":len(result.skipped),
+                      "required_passed":sorted(required & result.passed),
+                      "required_not_passed":missing,"suite_success":result.wasSuccessful()}))
+    return 0 if result.wasSuccessful() and not missing else 1
+
+
+if __name__=="__main__":
+    raise SystemExit(main())
