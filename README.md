@@ -1,5 +1,7 @@
 # OnsetWitness
 
+[![Verify audio receipts](https://github.com/aevumworks/onsetwitness/actions/workflows/test.yml/badge.svg)](https://github.com/aevumworks/onsetwitness/actions/workflows/test.yml)
+
 **Two clips can contain exactly the same samples and have the same peak and
 RMS, yet start at very different levels. A few milliseconds of alignment
 uncertainty can even change the verdict.**
@@ -478,6 +480,12 @@ cue-loss replay and designated core tests to pass, rather than merely
 reporting a successful suite with skipped tests. Other observations
 explicitly calibrated to FFmpeg 7.1.6 may skip on different versions; the
 test output preserves skip counts rather than reporting those as passes.
+
+The [first hosted run](https://github.com/aevumworks/onsetwitness/actions/runs/51982495063)
+passed all four core jobs (15 tests each, zero skips) and the Linux
+native job (31 tests including two version-qualified skips). Its FFmpeg
+8.0.1 also reproduced the cue-loss case and passed every designated test.
+The original local FFmpeg 7.1.6 replay executed all 31 tests with zero skips.
 
 ```sh
 python -B verify_tests.py
