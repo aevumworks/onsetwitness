@@ -289,3 +289,41 @@ rather than inserting blind fixed padding or trimming.
 ```sh
 python -m unittest test_chunk_resample_review -v
 ```
+
+### Resident-process control: transport chunks need not reset the filter
+
+A separate native control keeps a single FFmpeg process open while an
+application feeds the complete PCM16 byte stream in repeated writes to
+its stdin. The writer closes stdin only after the final byte; it captures
+the full final output and checks it against a one-shot continuous
+resampling. No model or audio server is used.
+
+```sh
+python replay_resident_resampler.py
+python -m unittest test_resident_resampler -v
+```
+
+On the same FFmpeg 7.1.6 Linux calibration:
+
+| Source samples | Requested bytes per write | Input blocks | Output samples | Continuous PCM comparison |
+| --- | ---: | ---: | ---: | --- |
+| 29,400 | 2,940 | 20 | 32,000 | Exact |
+| 29,400 | 2,941 | 20 | 32,000 | Exact |
+| 29,400 | 257 | 229 | 32,000 | Exact |
+| 20,020 | 2,002 | 20 | 21,791 | Exact |
+| 20,020 | 2,003 | 20 | 21,791 | Exact |
+| 20,020 | 257 | 156 | 21,791 | Exact |
+
+Even the odd-byte write partitions, which split some PCM16 samples
+across input blocks, preserve the final continuous output. Independent
+resampler restarts on the matching source-sample cuts do not. The number
+of application blocks is observed; it is not a count of OS read
+boundaries or FFmpeg's internal frames. Pipes are byte streams and the
+kernel may coalesce or split writes.
+
+This is a finite offline pipe control, not an implementation of a
+network voice protocol, a guarantee of streaming latency, or a test of
+live playback, inter-agent mixing, backpressure, interruption or
+reordering. A real streaming system must preserve track identity,
+ordered bytes, partial sample framing and resampler lifecycle and must
+separately measure those timing and concurrency properties.
