@@ -495,3 +495,42 @@ python -B verify_tests.py --native
 The second command requires local FFmpeg and ffprobe. All test inputs
 are synthetic (or already present in the project); no external audio or
 model/API calls are needed.
+
+## Loudness measurement depends on a mono playback projection
+
+FFmpeg documents that its [loudnorm dual_mono option](https://ffmpeg.org/ffmpeg-filters.html#loudnorm)
+compensates the measurement for mono intended to play as dual mono.
+A native replay creates a four-second 997 Hz calibration tone at
+48 kHz PCM16. The stereo control duplicates exactly the same samples
+into both channels; the two mono measurements use identical PCM bytes.
+Input sample peak 6,000 and duration 192,000 frames agree across all cases.
+
+| Representation / measure assumption | Integrated input LUFS | Filter input peak dBTP |
+| --- | ---: | ---: |
+| Mono, single | −17.75 | −14.75 |
+| Same mono, dual mono | −14.75 | −14.75 |
+| Duplicated stereo | −14.75 | −14.75 |
+
+Actual FFmpeg 7.1.6, input fields from loudnorm JSON, not its normalized
+output. The 3.00 LU difference arises without a gain edit or changing
+the mono bytes. The result does not establish how the actual device
+routes or plays audio. Never apply the dual-mono assumption blindly.
+
+```sh
+python -B replay_loudness_projection.py
+python -B loudness_projection.py "clip.wav" --mono-as single
+python -B loudness_projection.py "clip.wav" --mono-as dual
+python -B -m unittest test_loudness_projection -v
+```
+
+The read-only tool measures explicitly supplied trusted mono/stereo
+uncompressed PCM16 WAV clips at 8–48 kHz, at least one second and
+at most 1,000,000 frames. It sends validated raw samples to native FFmpeg;
+the temporary filtered output is discarded and the input loudness
+statistics, PCM digest and peak are reported. Stereo ignores the mono
+option. Nonfinite gated stats (including the silence control) are
+unavailable, exit 2; exit 0 means measurements available, not a
+loudness target passed. This does not validate WAV speaker-layout
+metadata, prescribe gain, certify standards conformance/true peak, or
+assess actual playback or perceptual quality.
+[Raw native observations](observed-loudness-projection.json).

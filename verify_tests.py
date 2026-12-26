@@ -13,6 +13,7 @@ CORE = (
 )
 NATIVE = (
     "test_wave_cue_receipt.WaveCueReceiptTest.test_actual_ffmpeg_stream_copy_loses_cues",
+    "test_loudness_projection.LoudnessProjectionTests.test_native_dual_mono_and_duplicated_stereo",
 )
 
 

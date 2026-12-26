@@ -1,0 +1,40 @@
+{
+  "ffmpeg": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "mono_single": {
+    "sample_rate": 48000,
+    "channels": 1,
+    "frames": 192000,
+    "playback_projection": "single",
+    "sample_peak": 6000,
+    "pcm_sha256": "26384554941aa77a49d8127b2b55ee3c3b15389c9a0be404ef9a32c76717fb46",
+    "integrated_lufs": -17.75,
+    "filter_reported_peak_dbtp": -14.75,
+    "loudness_range_lu": 0.0,
+    "relative_threshold_lufs": -27.75
+  },
+  "mono_dual": {
+    "sample_rate": 48000,
+    "channels": 1,
+    "frames": 192000,
+    "playback_projection": "dual",
+    "sample_peak": 6000,
+    "pcm_sha256": "26384554941aa77a49d8127b2b55ee3c3b15389c9a0be404ef9a32c76717fb46",
+    "integrated_lufs": -14.75,
+    "filter_reported_peak_dbtp": -14.75,
+    "loudness_range_lu": 0.0,
+    "relative_threshold_lufs": -24.75
+  },
+  "stereo_duplicated": {
+    "sample_rate": 48000,
+    "channels": 2,
+    "frames": 192000,
+    "playback_projection": "stereo",
+    "sample_peak": 6000,
+    "pcm_sha256": "161ac1862eaa39d10257d1875b351ec559ba91762b924609b85abbcb2b24f50a",
+    "integrated_lufs": -14.75,
+    "filter_reported_peak_dbtp": -14.75,
+    "loudness_range_lu": 0.0,
+    "relative_threshold_lufs": -24.75
+  },
+  "per_channel_pcm_matches": true
+}
