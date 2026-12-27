@@ -1,0 +1,52 @@
+{
+  "ffmpeg": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "reference": {
+    "pre_skip": 312,
+    "final_granule": 48312,
+    "decoded_samples": 48000,
+    "packet_count": 51
+  },
+  "cases": {
+    "copy": {
+      "pre_skip": 312,
+      "final_granule": 48312,
+      "decoded_samples": 48000,
+      "packet_count": 51,
+      "packet_payloads_match": true,
+      "pcm_matches": true,
+      "expected_common_interval_matches": true,
+      "same_sample_count": true
+    },
+    "head": {
+      "pre_skip": 792,
+      "final_granule": 48312,
+      "decoded_samples": 47520,
+      "packet_count": 51,
+      "packet_payloads_match": true,
+      "pcm_matches": false,
+      "expected_common_interval_matches": true,
+      "same_sample_count": false
+    },
+    "tail": {
+      "pre_skip": 312,
+      "final_granule": 48072,
+      "decoded_samples": 47760,
+      "packet_count": 51,
+      "packet_payloads_match": true,
+      "pcm_matches": false,
+      "expected_common_interval_matches": true,
+      "same_sample_count": false
+    },
+    "same_length_shift": {
+      "pre_skip": 792,
+      "final_granule": 48792,
+      "decoded_samples": 48000,
+      "packet_count": 51,
+      "packet_payloads_match": true,
+      "pcm_matches": false,
+      "expected_common_interval_matches": true,
+      "same_sample_count": true
+    }
+  },
+  "approved_unchanged": true
+}

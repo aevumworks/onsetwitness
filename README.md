@@ -534,3 +534,47 @@ loudness target passed. This does not validate WAV speaker-layout
 metadata, prescribe gain, certify standards conformance/true peak, or
 assess actual playback or perceptual quality.
 [Raw native observations](observed-loudness-projection.json).
+
+## Ogg Opus: equal packet hashes and equal duration can still shift audible samples
+
+[Ogg Opus RFC 7845](https://www.rfc-editor.org/rfc/rfc7845.html) defines
+pre-skip and the final granule position separately. The receipt checks both
+alongside native FFprobe packet hashes and an FFmpeg native Opus decoder's
+signed 16-bit PCM digest:
+
+```sh
+python -B opus_boundary_receipt.py approved.ogg received.ogg
+```
+
+This trusted local pilot supports one sequential Ogg logical stream, OpusHead
+version 1 with mapping family zero (mono/stereo), bounded files (16 MiB, 60
+seconds declared samples), CRC-checked pages, and native decoder sample count
+consistent with its declared sample interval. Exit 0 means those specific
+observations match, 1 means they differ, 2 means review was unavailable.
+It does not establish independent decoder equivalence, perceptual equality,
+container conformance, multi-stream/chained playback, or correctness of
+the original encoder.
+
+Reproduce four controlled variants from a single encoding of an invented
+48,000-sample pseudo-random test signal:
+
+```sh
+python -B replay_opus_boundary.py
+```
+
+The observed real FFmpeg 7.1.6 / libopus encoding and native Opus decoding:
+
+| Variant | Pre-skip | Final granule | Native samples | Same 51 packet payloads | Same PCM |
+| --- | ---: | ---: | ---: | --- | --- |
+| Copy | 312 | 48312 | 48000 | yes | yes |
+| Head | 792 | 48312 | 47520 | yes | no |
+| Tail | 312 | 48072 | 47760 | yes | no |
+| Same length shift | 792 | 48792 | 48000 | yes | no |
+
+The last case changes only two container boundary declarations and required
+page CRCs; its first 47,520 decoded samples exactly equal the reference's
+last 47,520 samples. It is intentionally constructed metadata, not a claim
+a particular remuxer produces it. The source is unchanged. The
+[retained observation](observed-opus-boundary.json) excludes test audio
+payloads; the native CI regression compares actual relative outputs, not
+a hard-coded digest from one encoder version.
