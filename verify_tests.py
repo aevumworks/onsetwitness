@@ -7,6 +7,7 @@ import unittest
 
 CORE = (
     "test_onset.PowerTests.test_exhaustive_start_ranges",
+    "test_wave_loop_receipt.WaveLoopTests.test_declaration_controls",
     "test_riff_extent.RiffExtentTests.test_reject_ambiguous_or_inconsistent_layout_allow_metadata",
     "test_wave_cue_receipt.WaveCueReceiptTest.test_same_pcm_changed_label_or_offset",
     "test_verify_tests.ReceiptResultTest.test_only_actual_success_is_recorded",
@@ -15,6 +16,7 @@ CORE = (
     "test_float_resample_receipt.FloatResampleTests.test_channel_runs_and_bounds",
 )
 NATIVE = (
+    "test_wave_loop_receipt.WaveLoopTests.test_native_stream_copy_loop_declaration_loss",
     "test_wave_cue_receipt.WaveCueReceiptTest.test_actual_ffmpeg_stream_copy_loses_cues",
     "test_loudness_projection.LoudnessProjectionTests.test_native_dual_mono_and_duplicated_stereo",
     "test_opus_boundary_receipt.OpusBoundaryTests.test_actual_native_boundaries",

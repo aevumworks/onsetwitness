@@ -668,3 +668,38 @@ This is observed version-specific filter behavior, not an
 estimated universal contamination radius, a repair method,
 a clipping/loudness test, or a guarantee about another DAW's
 filter or integer conversion.
+
+## Equal WAV samples can still lose the authored loop
+
+The original [Microsoft Multimedia Data Standards Update, 1994,
+sampler chunk definition](https://www.mmsp.ece.mcgill.ca/Documents/AudioFormats/WAVE/Docs/RIFFNEW.pdf#page=17)
+specifies sample-loop start/end (the end is included) and zero play count
+for indefinite looping. A stream copy is not necessarily a copy of these
+declarations.
+
+The [native FFmpeg test](test_wave_loop_receipt.py) creates an original
+nonmusical pulse fixture with 8,000 mono PCM16 frames and an authored
+2,000-frame forward loop (start 1000, inclusive end 2999, count 0).
+FFmpeg 7.1.6 successfully stream-copies the WAV. Both FFmpeg decoding and
+Python's native Wave reader reproduce all 8,000 frames exactly, but the
+received file no longer has the smpl chunk. Altered endpoint, start,
+loop direction or play count likewise fail the independent receipt while
+all PCM bytes remain identical.
+
+```sh
+python -B wave_loop_receipt.py approved.wav received.wav --require-approved-sha256 "$APPROVED_SHA256"
+python -B -m unittest test_wave_loop_receipt -v
+```
+
+The [read-only command](wave_loop_receipt.py) separately checks exact
+PCM, sample rate, channels, frame count and the supported sampler
+declaration: loop IDs/order, inclusive endpoints, length, type, play count,
+sample period and MIDI tuning metadata. It compares a separately approved
+reference with at least one loop, and optionally checks its exact byte
+hash before opening the candidate. Exit 0 matches, 1 differs, and 2
+means unavailable. Scope: small complete ordinary RIFF/WAVE files,
+simple mono or stereo PCM16, integer-position loop types 0/1/2,
+no sampler-specific payload or SMPTE offset. Duplicate declarations,
+invalid ranges and fractional loop positions are unavailable. This
+checks stored declarations, not actual player looping, audible seam
+quality, cue-label identity or every WAV extension.
