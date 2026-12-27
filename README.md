@@ -578,3 +578,46 @@ a particular remuxer produces it. The source is unchanged. The
 [retained observation](observed-opus-boundary.json) excludes test audio
 payloads; the native CI regression compares actual relative outputs, not
 a hard-coded digest from one encoder version.
+
+## Nonfinite float WAV samples can disappear in a successful integer conversion
+
+A floating-point recording or numeric audio pipeline may carry NaN,
+positive infinity or negative infinity. Validate the original IEEE
+sample categories before interpreting a converted integer waveform.
+A valid frame count and a successful native encoder exit do not
+establish that every original sample was finite.
+
+[Float WAV receipt](float_wave_receipt.py) checks bounded little-endian
+RIFF/WAVE with ordinary IEEE float or full-width extensible float
+subtype, 32/64-bit samples, mono/stereo, 8–192 kHz. It classifies
+the original sample **bits** without casting NaN payloads or
+infinities into integer values. Counts include nonfinite categories,
+finite samples beyond unity, signed negative zeros and subnormals;
+first occurrence frame/channel positions are zero-based. No raw
+sample values are emitted. The default rejects nonfinite input;
+`--require-within-unity` optionally rejects finite values outside
+±1, since float audio can legitimately contain headroom above unity.
+
+Actual FFmpeg 7.1.6, an authored 11-sample nonmusical numeric
+calibration fixture: the native float decode returns all original
+categories (three nonfinite samples); converting to signed PCM16
+also exits zero and yields all 11 frames. In the observed local
+integer converter, the three nonfinite positions become zeros
+and two finite out-of-unity positions saturate at the respective
+integer rails. The source remains unchanged. Native conversion
+behavior is version/platform-specific, not a claim that every
+encoder uses the same replacement mapping.
+
+```sh
+python -B float_wave_receipt.py source.wav
+python -B float_wave_receipt.py source.wav --require-within-unity
+python -B -m unittest test_float_wave_receipt -v
+```
+
+Exit 0 means the original float sample categories pass the selected
+policy, 1 means a measured category violates it, 2 means
+unavailable/unsupported evidence. The checker requires a single
+format and data chunk, complete frame extent and matching optional
+four-byte fact count, and bounds the local input to 64 MiB.
+It does not convert or repair audio, establish sample identity
+between outputs, or implement true-peak/loudness/DAW clipping rules.

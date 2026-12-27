@@ -11,11 +11,13 @@ CORE = (
     "test_wave_cue_receipt.WaveCueReceiptTest.test_same_pcm_changed_label_or_offset",
     "test_verify_tests.ReceiptResultTest.test_only_actual_success_is_recorded",
     "test_opus_boundary_receipt.OpusBoundaryTests.test_crc_and_supported_header",
+    "test_float_wave_receipt.FloatWaveTests.test_exact_categories_and_format_bounds",
 )
 NATIVE = (
     "test_wave_cue_receipt.WaveCueReceiptTest.test_actual_ffmpeg_stream_copy_loses_cues",
     "test_loudness_projection.LoudnessProjectionTests.test_native_dual_mono_and_duplicated_stereo",
     "test_opus_boundary_receipt.OpusBoundaryTests.test_actual_native_boundaries",
+    "test_float_wave_receipt.FloatWaveTests.test_actual_float_to_integer_hides_nonfinite_categories",
 )
 
 
