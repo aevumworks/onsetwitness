@@ -621,3 +621,50 @@ format and data chunk, complete frame extent and matching optional
 four-byte fact count, and bounds the local input to 64 MiB.
 It does not convert or repair audio, establish sample identity
 between outputs, or implement true-peak/loudness/DAW clipping rules.
+
+### A single original NaN can contaminate neighboring resampled frames
+
+The optional [native float resampling receipt](float_resample_receipt.py)
+uses the same validated float WAV source geometry, supplies raw samples
+to FFmpeg's default resampler with explicitly selected rates and the
+same number of channels, then inspects the complete returned float
+frames. It reports observed per-channel nonfinite runs with half-open
+frame indices; no samples are printed or saved.
+
+Actual FFmpeg 7.1.6 numeric nonmusical fixture: 1,024 mono samples
+of value 0.125, with just one NaN at source index 512. An otherwise
+identical all-finite control preserves finite outputs at each rate.
+
+| Source→target | Output frames | Nonfinite output samples | Output run |
+| --- | ---: | ---: | --- |
+| 48 kHz → 48 kHz | 1,024 | 1 | [512, 513) |
+| 48 kHz → 44.1 kHz | 941 | 36 | [451, 487) |
+| 48 kHz → 96 kHz | 2,048 | 64 | [992, 1056) |
+
+A two-channel control with the NaN only in the left channel and
+no channel remix gives 64 nonfinite left-channel sample positions
+and zero right-channel nonfinite samples at 96 kHz.
+A deliberately separate second-stage native conversion of each
+already-resampled float payload to PCM16 succeeds and turns every
+nonfinite position into an ordinary signed integer. In this local
+raw-float pipe route those values were -32768, unlike the separate
+WAV conversion example above that returned zero. The replacement
+pattern is not guaranteed by either route; a later valid integer
+waveform can hide the preceding contaminated neighborhood.
+
+```sh
+python -B float_resample_receipt.py original.wav --target-rate 96000
+python -B -m unittest test_float_resample_receipt -v
+```
+
+The preflight rejects source **or** converted nonfinite samples
+(exit 1), and returns 2 for unavailable native evidence.
+It bounds both raw payloads to 16 MiB, prechecks a conservative
+rate-expansion budget, and retains at most 256 nonfinite runs
+per channel while still reporting total counts. The library
+uses trusted local WAV samples; channel-mask and other WAV
+container metadata are not preserved by the raw-pipe probe.
+This is observed version-specific filter behavior, not an
+estimated universal contamination radius, a repair method,
+a clipping/loudness test, or a guarantee about another DAW's
+filter or integer conversion.

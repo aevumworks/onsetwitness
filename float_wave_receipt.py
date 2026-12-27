@@ -8,7 +8,7 @@ MAX_BYTES=64*1024*1024
 FLOAT_GUID=bytes.fromhex("0300000000001000800000aa00389b71")
 
 
-def audit(raw):
+def read_float_wave(raw):
     if not isinstance(raw,bytes) or not 12<=len(raw)<=MAX_BYTES or raw[:4]!=b"RIFF" or raw[8:12]!=b"WAVE":
         raise ValueError("expected bounded little-endian RIFF/WAVE")
     if 8+struct.unpack_from("<I",raw,4)[0]!=len(raw):
@@ -45,6 +45,12 @@ def audit(raw):
     if not len(data) or len(data)%align:raise ValueError("incomplete float frames")
     frames=len(data)//align
     if fact is not None and fact!=frames:raise ValueError("fact count mismatch")
+    return bits,channels,rate,data
+
+
+def audit(raw):
+    bits,channels,rate,data=read_float_wave(raw)
+    frames=len(data)//(channels*(bits//8))
     mantissa=23 if bits==32 else 52
     exponent=(1<<(bits-mantissa-1))-1
     exp_mask=exponent<<mantissa;fraction_mask=(1<<mantissa)-1
