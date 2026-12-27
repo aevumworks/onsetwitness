@@ -18,10 +18,10 @@ def chunk(kind,data):
     return kind+struct.pack("<I",len(data))+data+(b"\0" if len(data)%2 else b"")
 
 
-def fixture(p,kind=0,start=1000,end=2999,plays=0,duplicate=False,fraction=0,smpl=True,channels=1):
+def fixture(p,kind=0,start=1000,end=2999,plays=0,duplicate=False,fraction=0,smpl=True,channels=1,ident=7):
     fmt=struct.pack("<HHIIHH",1,channels,8000,16000*channels,2*channels,16)
     data=PCM if channels==1 else b"".join(PCM[i:i+2]+b"\0\0" for i in range(0,len(PCM),2))
-    sampler=struct.pack("<9I",0,0,125000,60,0,0,0,1,0)+struct.pack("<6I",7,kind,start,end,fraction,plays)
+    sampler=struct.pack("<9I",0,0,125000,60,0,0,0,1,0)+struct.pack("<6I",ident,kind,start,end,fraction,plays)
     body=b"WAVE"+chunk(b"fmt ",fmt)+chunk(b"data",data)
     if smpl:body+=chunk(b"smpl",sampler)
     if duplicate:body+=chunk(b"smpl",sampler)

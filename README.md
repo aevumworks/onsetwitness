@@ -703,3 +703,37 @@ no sampler-specific payload or SMPTE offset. Duplicate declarations,
 invalid ranges and fractional loop positions are unavailable. This
 checks stored declarations, not actual player looping, audible seam
 quality, cue-label identity or every WAV extension.
+
+### Confirm the independent reader's loop endpoint convention
+
+An additional [native libsndfile receipt](wave_loop_sndfile_review.py)
+reads the same authored WAV through libsndfile 1.2.2's public
+[SFC_GET_INSTRUMENT API](https://github.com/libsndfile/libsndfile/blob/1.2.2/include/sndfile.h).
+The [WAV reader implementation](https://github.com/libsndfile/libsndfile/blob/1.2.2/src/wav.c)
+translates an inclusive RIFF endpoint to an exclusive API endpoint.
+Seven actual fixture views confirm that stored 1000..2999 means native
+[1000,3000), and changing the inclusive end to 3000 yields [1000,3001).
+Forward, alternating, backward, count 3, stereo, and the absence of a
+loop after FFmpeg stream copy are independently observed.
+
+Two reference fixtures differing only in loop ID 7 versus 8 have exactly
+the same native instrument loop view. The stored declaration receipt
+correctly distinguishes them. Therefore equality in a convenient
+reader's view does **not** establish equality of the entire WAV sampler
+declaration.
+
+```sh
+# Requires the local libsndfile shared library (tested 1.2.2).
+python -B wave_loop_sndfile_review.py received.wav
+python -B -m unittest test_wave_loop_sndfile_review -v
+# Separately compare the independently approved original.
+python -B wave_loop_receipt.py approved.wav received.wav
+```
+
+The native command checks agreement between stored loop geometry/mode/count
+and libsndfile's projected view, plus native sample geometry, with
+a maximum of 16 loops (the API structure's cap). Exit 0 means agreement;
+it can correctly report agreement for a file with no loop. It is not a
+delivery approval on its own. A changed source, missing reader or unsupported
+declaration returns unavailable. It does not reinterpret loop IDs or
+tuning, prove actual player behavior, or modify audio.

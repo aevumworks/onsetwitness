@@ -36,5 +36,11 @@ jobs:
           fi
           ffmpeg -version
           ffprobe -version
+      - name: Ensure independent native sampler reader is present
+        run: |
+          if ! python -c 'import ctypes.util; assert ctypes.util.find_library("sndfile")'; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends libsndfile1
+          fi
       - name: Verify complete installed-native suite and required cue tests
         run: python -B verify_tests.py --native
