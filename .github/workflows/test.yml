@@ -79,3 +79,18 @@ jobs:
           python -m pip install 'openai-agents[voice]==0.27.0' 'numpy==2.5.5' 'openai==3.76.1'
           python -B replay_voice_window.py > observed-voice-window-run.json
           python -c "import json; assert json.load(open('observed-voice-window-run.json')) == json.load(open('observed-voice-window.json'))"
+  native-browser-voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Require native Chromium offline-audio frame oracle
+        run: |
+          python -m pip install playwright==1.62.0
+          python -B replay_browser_voice.py --chrome "$(command -v google-chrome)" > observed-browser-voice-run.json
+          python -c "import json; assert json.load(open('observed-browser-voice-run.json')) == json.load(open('observed-browser-voice.json'))"

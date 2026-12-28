@@ -22,6 +22,7 @@ CORE = (
     "test_voice_floor.FloorTests.test_same_owner_restarts_and_stale_terminal",
     "test_voice_floor.FloorTests.test_permutation_and_duplicate_controls",
     "test_voice_floor.FloorTests.test_invalid_chunk_unknown_count_and_no_state_change",
+    "test_browser_voice_oracle.BrowserVoiceOracleTests.test_frame_coverage_not_just_count",
 )
 NATIVE = (
     "test_wave_loop_sndfile_review.NativeSamplerProjectionTests.test_native_loop_endpoints_modes_and_lost_identity",

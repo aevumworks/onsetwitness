@@ -1,0 +1,49 @@
+{
+  "rate": 48000,
+  "frames": 1280,
+  "actual_offline_renderer": true,
+  "hardware_audio": false,
+  "cases": [
+    {
+      "stop": false,
+      "reset": false,
+      "stale_old_frames": 512,
+      "new_onset": 768,
+      "mixed_target_mismatches": 768,
+      "matches_intent": false
+    },
+    {
+      "stop": false,
+      "reset": true,
+      "stale_old_frames": 512,
+      "new_onset": 384,
+      "mixed_target_mismatches": 512,
+      "matches_intent": false
+    },
+    {
+      "stop": true,
+      "reset": false,
+      "stale_old_frames": 0,
+      "new_onset": 768,
+      "mixed_target_mismatches": 512,
+      "matches_intent": false
+    },
+    {
+      "stop": true,
+      "reset": true,
+      "stale_old_frames": 0,
+      "new_onset": 384,
+      "mixed_target_mismatches": 0,
+      "matches_intent": true
+    }
+  ],
+  "consecutive": {
+    "suspension_frames": [
+      256,
+      512
+    ],
+    "prior_active_and_future_stopped": true,
+    "all_channel_frames_match": true,
+    "new_onset": 640
+  }
+}
