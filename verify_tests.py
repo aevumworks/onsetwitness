@@ -7,6 +7,8 @@ import unittest
 
 CORE = (
     "test_onset.PowerTests.test_exhaustive_start_ranges",
+    "test_pcm_fragment_floor.PCMFragmentTests.test_every_two_part_split",
+    "test_pcm_fragment_floor.PCMFragmentTests.test_interruption_and_tail",
     "test_wave_loop_receipt.WaveLoopTests.test_declaration_controls",
     "test_riff_extent.RiffExtentTests.test_reject_ambiguous_or_inconsistent_layout_allow_metadata",
     "test_wave_cue_receipt.WaveCueReceiptTest.test_same_pcm_changed_label_or_offset",
@@ -25,6 +27,7 @@ CORE = (
     "test_browser_voice_oracle.BrowserVoiceOracleTests.test_frame_coverage_not_just_count",
 )
 NATIVE = (
+    "test_pcm_fragment_floor.PCMFragmentTests.test_native_stereo_frame_identity",
     "test_wave_loop_sndfile_review.NativeSamplerProjectionTests.test_native_loop_endpoints_modes_and_lost_identity",
     "test_wave_loop_receipt.WaveLoopTests.test_native_stream_copy_loop_declaration_loss",
     "test_wave_cue_receipt.WaveCueReceiptTest.test_actual_ffmpeg_stream_copy_loses_cues",

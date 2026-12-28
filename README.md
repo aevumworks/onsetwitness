@@ -978,3 +978,33 @@ python -B replay_browser_voice.py --chrome /path/to/chromium
 ```
 
 [Recorded actual rendered-frame verdicts](observed-browser-voice.json).
+
+### Transport fragments need not end on PCM frame boundaries
+
+An application may receive PCM16LE as arbitrary byte slices, rather than
+the already aligned chunks expected by `VoiceFloor.audio`. A stereo frame
+needs four bytes. Per-fragment truncation loses samples; carrying a partial
+frame across interrupted speaker generations can splice two streams.
+
+[PCMFragmentFloor](pcm_fragment_floor.py) is a separate receiver-side reference
+adapter for ordered byte fragments. A trusted local grant fixes channels,
+sample rate and generation; nonconsecutive or stale fragments are refused,
+only complete interleaved frames are emitted, and at most one incomplete frame
+is held. The terminal rejects a residual tail and, if independently supplied,
+checks the expected total frame count. New grants discard older carry.
+Returned PCM must still pass any downstream generation gate. No speaker
+authentication, resampling, recovery from missing fragments or device playback
+is claimed.
+
+The native FFmpeg control writes 257 invented stereo marker frames at 48 kHz
+to a WAV; Python's wave reader independently confirms exact samples.
+Seven fragmentation strides (1, 3, 7, 31, 64, 127, 256 bytes) reconstruct the
+same approved bytes; the deliberately naive per-fragment alignment/drop
+control fails five of seven. There are also 117 exhaustive two-part cuts
+across one, two and four channels, and stale carry/terminal controls.
+These are data-path tests with invented sample values, not real speech,
+network chunking measurements, or a Linger patch.
+
+```sh
+python -S -B -m unittest test_pcm_fragment_floor -v
+```
