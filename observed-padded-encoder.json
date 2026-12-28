@@ -1,0 +1,185 @@
+{
+    "cases": [
+        {
+            "accepted": true,
+            "active_short_frames": 82,
+            "batch_width": 32000,
+            "mask_valid_windows": false,
+            "normalize_valid_prefix": false,
+            "same_mask": true,
+            "same_valid_activations": true,
+            "short_samples": 32000,
+            "true_short_frames": 82
+        },
+        {
+            "accepted": true,
+            "active_short_frames": 82,
+            "batch_width": 32000,
+            "mask_valid_windows": true,
+            "normalize_valid_prefix": false,
+            "same_mask": true,
+            "same_valid_activations": true,
+            "short_samples": 32000,
+            "true_short_frames": 82
+        },
+        {
+            "accepted": true,
+            "active_short_frames": 82,
+            "batch_width": 32000,
+            "mask_valid_windows": false,
+            "normalize_valid_prefix": true,
+            "same_mask": true,
+            "same_valid_activations": true,
+            "short_samples": 32000,
+            "true_short_frames": 82
+        },
+        {
+            "accepted": true,
+            "active_short_frames": 82,
+            "batch_width": 32000,
+            "mask_valid_windows": true,
+            "normalize_valid_prefix": true,
+            "same_mask": true,
+            "same_valid_activations": true,
+            "short_samples": 32000,
+            "true_short_frames": 82
+        },
+        {
+            "accepted": false,
+            "active_short_frames": 84,
+            "batch_width": 64000,
+            "mask_valid_windows": false,
+            "normalize_valid_prefix": false,
+            "same_mask": false,
+            "same_valid_activations": false,
+            "short_samples": 31999,
+            "true_short_frames": 82
+        },
+        {
+            "accepted": false,
+            "active_short_frames": 82,
+            "batch_width": 64000,
+            "mask_valid_windows": true,
+            "normalize_valid_prefix": false,
+            "same_mask": true,
+            "same_valid_activations": false,
+            "short_samples": 31999,
+            "true_short_frames": 82
+        },
+        {
+            "accepted": false,
+            "active_short_frames": 84,
+            "batch_width": 64000,
+            "mask_valid_windows": false,
+            "normalize_valid_prefix": true,
+            "same_mask": false,
+            "same_valid_activations": true,
+            "short_samples": 31999,
+            "true_short_frames": 82
+        },
+        {
+            "accepted": true,
+            "active_short_frames": 82,
+            "batch_width": 64000,
+            "mask_valid_windows": true,
+            "normalize_valid_prefix": true,
+            "same_mask": true,
+            "same_valid_activations": true,
+            "short_samples": 31999,
+            "true_short_frames": 82
+        },
+        {
+            "accepted": false,
+            "active_short_frames": 84,
+            "batch_width": 176000,
+            "mask_valid_windows": false,
+            "normalize_valid_prefix": false,
+            "same_mask": false,
+            "same_valid_activations": false,
+            "short_samples": 32000,
+            "true_short_frames": 82
+        },
+        {
+            "accepted": false,
+            "active_short_frames": 82,
+            "batch_width": 176000,
+            "mask_valid_windows": true,
+            "normalize_valid_prefix": false,
+            "same_mask": true,
+            "same_valid_activations": false,
+            "short_samples": 32000,
+            "true_short_frames": 82
+        },
+        {
+            "accepted": false,
+            "active_short_frames": 84,
+            "batch_width": 176000,
+            "mask_valid_windows": false,
+            "normalize_valid_prefix": true,
+            "same_mask": false,
+            "same_valid_activations": true,
+            "short_samples": 32000,
+            "true_short_frames": 82
+        },
+        {
+            "accepted": true,
+            "active_short_frames": 82,
+            "batch_width": 176000,
+            "mask_valid_windows": true,
+            "normalize_valid_prefix": true,
+            "same_mask": true,
+            "same_valid_activations": true,
+            "short_samples": 32000,
+            "true_short_frames": 82
+        },
+        {
+            "accepted": false,
+            "active_short_frames": 84,
+            "batch_width": 176000,
+            "mask_valid_windows": false,
+            "normalize_valid_prefix": false,
+            "same_mask": false,
+            "same_valid_activations": false,
+            "short_samples": 32001,
+            "true_short_frames": 82
+        },
+        {
+            "accepted": false,
+            "active_short_frames": 82,
+            "batch_width": 176000,
+            "mask_valid_windows": true,
+            "normalize_valid_prefix": false,
+            "same_mask": true,
+            "same_valid_activations": false,
+            "short_samples": 32001,
+            "true_short_frames": 82
+        },
+        {
+            "accepted": false,
+            "active_short_frames": 84,
+            "batch_width": 176000,
+            "mask_valid_windows": false,
+            "normalize_valid_prefix": true,
+            "same_mask": false,
+            "same_valid_activations": true,
+            "short_samples": 32001,
+            "true_short_frames": 82
+        },
+        {
+            "accepted": true,
+            "active_short_frames": 82,
+            "batch_width": 176000,
+            "mask_valid_windows": true,
+            "normalize_valid_prefix": true,
+            "same_mask": true,
+            "same_valid_activations": true,
+            "short_samples": 32001,
+            "true_short_frames": 82
+        }
+    ],
+    "device": "cpu",
+    "model_weights_loaded": false,
+    "source_sha256": "c8e364b018ce87a1e3d8887e308aa0c4015e89321e4078e54af1ff3b1eab1a2b",
+    "tolerance": "atol=rtol=1e-9",
+    "torch": "2.14.0+cpu"
+}

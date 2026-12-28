@@ -812,3 +812,41 @@ pinned class is executed, not arbitrary user-supplied Python code;
 no full model, GPU or speech sample is involved. CI runs this separate
 CPU calibration on Ubuntu, while the receipt itself remains
 dependency-free.
+
+### Padded encoder: check activations and mask independently
+
+[Transformers #52405](https://github.com/huggingface/transformers/issues/52405)
+reports two interacting errors in Moonshine's non-streaming encoder. The
+[CPU replay](replay_padded_encoder.py) isolates the pinned source's three
+convolution declarations, GroupNorm, tensor operations, length method and mask
+block. It uses invented deterministic weights and synthetic waveforms, not
+pretrained weights, speech, a full encoder, attention, or a decoder.
+
+For a 32,000-sample input in a 176,000-sample batch, the full-window
+convolution geometry gives 82 valid frames; the actual mask marks 84.
+The separate activation check compares **all valid output values** against
+the identical unpadded input (float64, absolute and relative tolerance 1e-9).
+
+| Intervention | Valid activations equivalent | Mask exact |
+|---|---:|---:|
+| Neither | No | No |
+| Mask only | No | Yes |
+| Valid-prefix normalization only | Yes | No |
+| Both | Yes | Yes |
+
+Three unequal-length pairs (including 31,999 and 32,001 samples) give the
+same verdicts; all four equal-length controls pass. The long row also
+remains unchanged in every execution. Only seven of sixteen factorial
+conditions pass both checks. This is a localized diagnostic, not a production
+patch or evidence of transcription accuracy. The normalization intervention
+uses per-row cropping, not a benchmarked batched implementation.
+
+Run using Python with the official CPU PyTorch 2.14.0 wheel:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/huggingface/transformers/f49b28caecaa/src/transformers/models/moonshine/modeling_moonshine.py -o fixture-moonshine.py
+python -B replay_padded_encoder.py fixture-moonshine.py
+```
+
+The exact source hash is checked before execution; the native CI compares all
+16 categorical results to [the pinned observed report](observed-padded-encoder.json).

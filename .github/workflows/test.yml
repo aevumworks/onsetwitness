@@ -55,3 +55,8 @@ jobs:
           python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.14.0+cpu
           python -B replay_causal_mask_torch.py fixture-modeling.py > observed-causal-mask-torch-run.json
           python -c "import json; assert json.load(open('observed-causal-mask-torch-run.json')) == json.load(open('observed-causal-mask-torch.json'))"
+      - name: Require padded encoder factorial replay (CPU)
+        run: |
+          curl -fsSL --max-time 30 https://raw.githubusercontent.com/huggingface/transformers/f49b28caecaa/src/transformers/models/moonshine/modeling_moonshine.py -o fixture-moonshine.py
+          python -B replay_padded_encoder.py fixture-moonshine.py > observed-padded-encoder-run.json
+          python -c "import json; assert json.load(open('observed-padded-encoder-run.json')) == json.load(open('observed-padded-encoder.json'))"
