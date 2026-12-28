@@ -19,6 +19,9 @@ CORE = (
     "test_ordered_audio_window.WindowTests.test_order_and_bounded_admission",
     "test_ordered_audio_window.WindowTests.test_close_and_failure",
     "test_ordered_audio_window.WindowTests.test_empty_and_oversized_chunks",
+    "test_voice_floor.FloorTests.test_same_owner_restarts_and_stale_terminal",
+    "test_voice_floor.FloorTests.test_permutation_and_duplicate_controls",
+    "test_voice_floor.FloorTests.test_invalid_chunk_unknown_count_and_no_state_change",
 )
 NATIVE = (
     "test_wave_loop_sndfile_review.NativeSamplerProjectionTests.test_native_loop_endpoints_modes_and_lost_identity",

@@ -1,0 +1,79 @@
+{
+  "actual_loopback": true,
+  "model_called": false,
+  "legacy_audio_admissions": 9,
+  "guarded_audio_admissions": 4,
+  "legacy_terminal_admissions": 4,
+  "outcomes": [
+    {
+      "label": "A_before_interrupt",
+      "verdict": "accepted"
+    },
+    {
+      "label": "B_first_same_bytes",
+      "verdict": "accepted"
+    },
+    {
+      "label": "A_late_audio",
+      "verdict": "stale_or_unknown_generation"
+    },
+    {
+      "label": "A_late_terminal",
+      "verdict": "stale_or_unknown_generation"
+    },
+    {
+      "label": "wrong_owner",
+      "verdict": "wrong_owner"
+    },
+    {
+      "label": "B_gap",
+      "verdict": "gap"
+    },
+    {
+      "label": "B_repeat",
+      "verdict": "duplicate"
+    },
+    {
+      "label": "B_early_terminal",
+      "verdict": "incomplete"
+    },
+    {
+      "label": "B_second",
+      "verdict": "accepted"
+    },
+    {
+      "label": "B_third",
+      "verdict": "accepted"
+    },
+    {
+      "label": "B_correct_terminal",
+      "verdict": "accepted"
+    },
+    {
+      "label": "B_duplicate_terminal",
+      "verdict": "closed"
+    },
+    {
+      "label": "B_after_terminal",
+      "verdict": "closed"
+    }
+  ],
+  "interrupted_receipt": {
+    "generation": 1,
+    "owner": "agent-A",
+    "accepted_chunks": 1,
+    "accepted_bytes": 64,
+    "sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b",
+    "closed": false,
+    "declared_expected_chunks": 3
+  },
+  "completed_receipt": {
+    "generation": 2,
+    "owner": "agent-B",
+    "accepted_chunks": 3,
+    "accepted_bytes": 192,
+    "sha256": "ee07866b0b6b07df3a1d9bc776fac9cfd785ed52b0372258b53b35e28a29da49",
+    "closed": true,
+    "declared_expected_chunks": 3
+  }
+}

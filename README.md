@@ -893,3 +893,38 @@ python -B -m unittest test_ordered_audio_window -v
 ```
 
 [Recorded three sizes with completed and cancelled controls](observed-voice-window.json).
+
+### Multi-agent interruption: reject old audio at the receiver
+
+Cancelling synthesis is not a guarantee that an earlier audio envelope
+will never arrive. [voice_floor.py](voice_floor.py) implements an explicit
+single-speaker receiver floor: a new local grant advances generation even
+when the owner name is unchanged. Receiver checks generation, owner,
+strict next sequence, bounded aligned PCM16 bytes, and a terminal count.
+Same PCM bytes in two different grants are legitimate; an old terminal
+cannot close a newer generation.
+
+The [actual loopback TCP replay](replay_voice_floor.py) uses two separate
+speaker connections and the bounded synthesis prototype above. A chunk
+produced before interruption is deliberately held and sent after a new
+grant. It is not an assertion of a transport defect. A deliberately
+unchecked receiver admits nine audio envelopes and four terminal
+envelopes; the generation gate admits exactly four audio chunks and one
+valid terminal, rejects the other eight events, and independently matches
+the new turn's 192 PCM bytes. The old turn's one committed chunk remains
+committed. There is no model, live microphone or device playback.
+
+```sh
+python -B replay_voice_floor.py
+python -B -m unittest test_voice_floor -v
+```
+
+[Recorded 13 actual receiver outcomes](observed-voice-floor.json).
+The grant comes from the local trusted controller, not a caller claiming
+to be the current owner. Check and commit synchronously at the final
+receiver boundary; another asynchronous buffer or hardware queue needs
+its own invalidation. The receipt preserves an accepted-byte digest and
+an optional independently declared expected chunk count. If the count
+is unknown, a matching terminal only demonstrates consistency with what
+arrived, not completeness of the intended speech. It is not authentication,
+reordering recovery, overlap mixing, or a Linger/SDK patch.
