@@ -579,6 +579,34 @@ a particular remuxer produces it. The source is unchanged. The
 payloads; the native CI regression compares actual relative outputs, not
 a hard-coded digest from one encoder version.
 
+### Gain declarations can change while packets and decoded PCM match
+
+The Ogg Opus `OpusHead` output gain and optional `R128_TRACK_GAIN` /
+`R128_ALBUM_GAIN` comments are distinct declarations. FFmpeg 7.1.6
+stream copy of one invented diagnostic noise signal preserved packet
+payloads, sample interval and exact decoded PCM even after adding
+track +1536, track 0 or album -1536 (signed Q7.8 values). The existing
+boundary receipt matched all three. The independent declaration
+receipt rejects all three; an unchanged copy matches. A separately
+constructed output-gain-only header change (-1536, corrected Ogg CRC)
+kept audio packets identical but changed decoded PCM.
+
+```sh
+python -B opus_gain_receipt.py approved.ogg delivered.ogg
+python -B -m unittest test_opus_gain_receipt -v
+```
+
+This checks literal declared gains (absence is distinct from zero),
+not perceived loudness or a guarantee a player applies optional
+normalization. It supports the bounded single-stream Opus scope above
+and an ordinary single complete OpusTags packet on the second page.
+Duplicate or malformed selected comments are refused. It reports
+numeric declarations, exact decoder and packet comparison flags, no
+private comment text. It uses bounded copies without modifying either
+input. No player behavior, clipping or normalization claim beyond the
+observed decoder is implied. Exit 0 matches, 1 differs, 2 unavailable.
+
+
 ## Nonfinite float WAV samples can disappear in a successful integer conversion
 
 A floating-point recording or numeric audio pipeline may carry NaN,

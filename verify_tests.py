@@ -7,6 +7,7 @@ import unittest
 
 CORE = (
     "test_onset.PowerTests.test_exhaustive_start_ranges",
+    "test_opus_gain_receipt.OpusGainTests.test_literal_gain_presence_and_invalid_duplicates",
     "test_pcm_fragment_floor.PCMFragmentTests.test_every_two_part_split",
     "test_linear_2x_marker.LinearMarkerTests.test_all_partitions",
     "test_linear_2x_marker.LinearMarkerTests.test_no_cross_grant_lookahead",
@@ -29,6 +30,7 @@ CORE = (
     "test_browser_voice_oracle.BrowserVoiceOracleTests.test_frame_coverage_not_just_count",
 )
 NATIVE = (
+    "test_opus_gain_receipt.OpusGainTests.test_native_remux_tags_preserve_samples_but_change_gain_declaration",
     "test_pcm_fragment_floor.PCMFragmentTests.test_native_stereo_frame_identity",
     "test_wave_loop_sndfile_review.NativeSamplerProjectionTests.test_native_loop_endpoints_modes_and_lost_identity",
     "test_wave_loop_receipt.WaveLoopTests.test_native_stream_copy_loop_declaration_loss",
