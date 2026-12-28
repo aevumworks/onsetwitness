@@ -1105,3 +1105,32 @@ The hosted fixture compares the recorded native behavior; a future engine
 algorithm change may legitimately require a new calibration rather than
 indicate an engine defect. The prior source-rate and interruption tests
 remain separate. No model, music, voice, audio hardware or Linger change.
+
+### Incremental target-rate chunks: waveform continuity and late arrival are separate
+
+[Native incremental diagnostic replay](replay_incremental_voice_marker.py)
+uses 384 invented dyadic 24 kHz marker samples and a native one-buffer
+48 kHz reference (768 output frames). The grant-scoped diagnostic 2x
+interpolator produces three 256-frame target-rate arrays with its
+lookahead/tail policy. Feed each array into the real browser scheduling
+adapter at successive OfflineAudioContext suspensions while the graph runs.
+No actual network timing or live hardware is implied.
+
+- On-time fixture arrivals at output frames 128 and 384 preserve every
+  output sample of the contiguous native reference. Node starts are
+  0, 256, 512.
+- Deliberately late fixture arrival at frame 384 instead of 128 leaves
+  a 128-frame silent gap before the next node. Starts 0, 384, 640.
+  The independently shifted-reference oracle matches every output sample,
+  while the contiguous reference correctly fails.
+
+This demonstrates why exact source samples and a stateful interpolation
+diagnostic do not by themselves eliminate buffer underruns. The 128 frames
+are a deliberately arranged offline gap, not observed online latency or
+a suggested buffer size. Source/target ratio remains the calibrated 2x
+linear marker case, not production speech or a general resampler. The
+prior completion and interruption tests are separate; no Linger patch.
+
+```sh
+python -B replay_incremental_voice_marker.py --chrome /path/to/chromium
+```
