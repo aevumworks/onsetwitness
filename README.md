@@ -1064,3 +1064,44 @@ This is a local acceptance example for a multi-agent voice data path,
 not a complete live TTS integration, transport benchmark, physical output
 latency measurement or upstream Linger change. Scheduling may still need
 a continuously resampled, bounded device queue with its own grant validation.
+
+### Correct duration does not establish chunk-independent waveform
+
+The [native browser boundary replay](replay_browser_wave_boundary.py) keeps
+one speaker grant, equal source sample sequence and exact contiguous target
+frame positions. In actual Chromium 143.0.7499.0, a six-point nonmusical
+marker sequence `[0, .25, .25, -.25, -.25, 0]` at 24→48 kHz gives 12
+output frames regardless of its partition, but the separate AudioBuffer
+nodes disagree with a one-buffer native reference:
+
+| Source partition | Differing output-frame index and values (reference → partition) |
+|---|---|
+| [6] | none |
+| [3,3] | 5: 0 → .25 |
+| [2,2,2] | 3: .25 → .375; 7: −.25 → −.5 |
+
+Constant markers and equal-rate controls all match. This behavior is
+consistent with the pinned Chromium [nonlooping buffer-end interpolation
+implementation](https://github.com/chromium/chromium/blob/143.0.7499.0/third_party/blink/renderer/modules/webaudio/audio_buffer_source_handler.cc#L295-L335).
+Web Audio does not require one particular resampling algorithm: this is
+not a browser defect, speech quality or physical playback claim.
+
+A diagnostic [linear 2x marker adapter](linear_2x_marker.py) holds one sample
+within a trusted grant for lookahead, explicitly extrapolates the final
+half-step, and drops the pending state at grant replacement. All 32
+partitions of the six-point fixture produce the same target-rate array.
+Scheduling the precomputed complete diagnostic arrays at 48 kHz also
+matches the native one-buffer reference for both partitions. This is not
+a bandlimited or production streaming resampler and does not claim
+equivalent interpolation at other ratios. The tested old grant cannot
+feed a new grant's interpolation state.
+
+```sh
+python -S -B -m unittest test_linear_2x_marker -v
+python -B replay_browser_wave_boundary.py --chrome /path/to/chromium
+```
+
+The hosted fixture compares the recorded native behavior; a future engine
+algorithm change may legitimately require a new calibration rather than
+indicate an engine defect. The prior source-rate and interruption tests
+remain separate. No model, music, voice, audio hardware or Linger change.

@@ -8,6 +8,8 @@ import unittest
 CORE = (
     "test_onset.PowerTests.test_exhaustive_start_ranges",
     "test_pcm_fragment_floor.PCMFragmentTests.test_every_two_part_split",
+    "test_linear_2x_marker.LinearMarkerTests.test_all_partitions",
+    "test_linear_2x_marker.LinearMarkerTests.test_no_cross_grant_lookahead",
     "test_pcm_fragment_floor.PCMFragmentTests.test_interruption_and_tail",
     "test_wave_loop_receipt.WaveLoopTests.test_declaration_controls",
     "test_riff_extent.RiffExtentTests.test_reject_ambiguous_or_inconsistent_layout_allow_metadata",
