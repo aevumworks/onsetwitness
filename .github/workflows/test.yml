@@ -44,3 +44,9 @@ jobs:
           fi
       - name: Verify complete installed-native suite and required cue tests
         run: python -B verify_tests.py --native
+      - name: Require pinned-source causal mask geometry replay (NumPy, no model)
+        run: |
+          python -m pip install numpy==2.3.5
+          curl -fsSL --max-time 30 https://raw.githubusercontent.com/huggingface/transformers/f49b28caecaa/src/transformers/models/moonshine_streaming/modeling_moonshine_streaming.py -o fixture-modeling.py
+          python -B replay_causal_mask_numpy.py fixture-modeling.py > observed-causal-mask-run.json
+          python -c "import json; assert json.load(open('observed-causal-mask-run.json')) == json.load(open('observed-causal-mask.json'))"

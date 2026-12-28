@@ -14,6 +14,8 @@ CORE = (
     "test_opus_boundary_receipt.OpusBoundaryTests.test_crc_and_supported_header",
     "test_float_wave_receipt.FloatWaveTests.test_exact_categories_and_format_bounds",
     "test_float_resample_receipt.FloatResampleTests.test_channel_runs_and_bounds",
+    "test_causal_mask_receipt.MaskTests.test_independent_exact_causal_output_length",
+    "test_causal_mask_receipt.MaskTests.test_cli_positions_and_count",
 )
 NATIVE = (
     "test_wave_loop_sndfile_review.NativeSamplerProjectionTests.test_native_loop_endpoints_modes_and_lost_identity",

@@ -737,3 +737,47 @@ it can correctly report agreement for a file with no loop. It is not a
 delivery approval on its own. A changed source, missing reader or unsupported
 declaration returns unavailable. It does not reinterpret loop IDs or
 tuning, prove actual player behavior, or modify audio.
+
+## Audio-model padding masks: preserve the unpadded output geometry
+
+[Transformers issue #52406](https://github.com/huggingface/transformers/issues/52406)
+reports trailing valid mask positions introduced by the MoonshineStreaming
+causal convolution's any-overlap rule. We independently checked the
+pinned public source expression and used actual NumPy convolution of
+unit dilation and all-one kernels against a separate tap-enumeration
+oracle. This is the **mask arithmetic only**, not a model execution,
+speech sample, ASR accuracy result or upstream patch.
+
+With synthetic 400 valid input feature frames padded to 2,200 and two
+kernel-5/stride-2 stages, valid prefix geometry is 200 then 100 frames.
+Any-overlap gives 202 then 103. The eight-prefix native trial includes
+zero, single, odd and equal-length controls; 12 stage masks disagree.
+No model weights, GPU, audio file or paid API are needed.
+
+For independent local observations:
+
+```sh
+python -S -B causal_mask_receipt.py approved.json observed.json --require-plan-sha256 HEX
+```
+
+Approved plan: `padded_frames`, a list of `stages` each containing
+`kernel` and `stride`, and `samples` with unique opaque `id` and
+`input_frames`. Observed: `samples` with the same IDs and
+`stage_masks`, one explicit binary string per stage. This checks exact
+valid prefix and invalid suffix positions, not just the number of one
+bits. Same-count shifted masks fail. Bounded to contiguous right-padding,
+unit dilation, causal left padding and positive strides, with independent
+source hash; missing/extra samples fail. No hidden states or transcript
+claims, no masking policy for arbitrary holes.
+
+```sh
+python -B replay_causal_mask_numpy.py /path/to/modeling_moonshine_streaming.py
+```
+
+Use NumPy 2.3.5 and the [public pinned source](https://github.com/huggingface/transformers/blob/f49b28caecaa/src/transformers/models/moonshine_streaming/modeling_moonshine_streaming.py)
+with exact SHA-256
+`73ce27a5da6cd727ca683dbff528651b7a2dc6e27133628f6da885f6c0cc1e4a`.
+The replay checks the source expression but never imports or executes
+the upstream model; it applies independent NumPy convolution to invented
+feature-frame masks. Two stdlib tests cover 2,432 prefix/stride
+configurations plus malformed, shifted and wrong-pin controls.
