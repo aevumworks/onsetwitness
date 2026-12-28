@@ -781,3 +781,34 @@ The replay checks the source expression but never imports or executes
 the upstream model; it applies independent NumPy convolution to invented
 feature-frame masks. Two stdlib tests cover 2,432 prefix/stride
 configurations plus malformed, shifted and wrong-pin controls.
+
+### Isolated actual PyTorch layer, CPU only
+
+A separate [native layer replay](observed-causal-mask-torch.json)
+uses PyTorch 2.14.0+cpu and extracts only the reviewed
+`MoonshineStreamingCausalConv1d` class from the exact hash-pinned
+public Python file. It does not import Transformers or download
+model weights. Two tiny instances with fixed invented weights and
+synthetic feature tensors execute on CPU.
+
+The actual class yields 202 then 103 active positions from the
+400-frame prefix; explicit prefix masking yields 200 then 100.
+All seven nonempty synthetic prefixes have equal valid-prefix
+convolution activations in both cases on this causal-only fixture.
+The difference is in the trailing mask, not a demonstrated change
+inside these valid convolution features. The downstream attention
+and ASR/decoder claims in the upstream issue are deliberately **not**
+tested here. Both native mask results agree with the independent
+NumPy and integer-geometry checks.
+
+```sh
+python -m pip install numpy==2.3.5
+python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.14.0+cpu
+python -B replay_causal_mask_torch.py /path/to/modeling_moonshine_streaming.py
+```
+
+Use a fresh environment and the source pin listed above. The exact
+pinned class is executed, not arbitrary user-supplied Python code;
+no full model, GPU or speech sample is involved. CI runs this separate
+CPU calibration on Ubuntu, while the receipt itself remains
+dependency-free.

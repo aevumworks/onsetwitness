@@ -50,3 +50,8 @@ jobs:
           curl -fsSL --max-time 30 https://raw.githubusercontent.com/huggingface/transformers/f49b28caecaa/src/transformers/models/moonshine_streaming/modeling_moonshine_streaming.py -o fixture-modeling.py
           python -B replay_causal_mask_numpy.py fixture-modeling.py > observed-causal-mask-run.json
           python -c "import json; assert json.load(open('observed-causal-mask-run.json')) == json.load(open('observed-causal-mask.json'))"
+      - name: Require isolated actual causal convolution layer replay (CPU)
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.14.0+cpu
+          python -B replay_causal_mask_torch.py fixture-modeling.py > observed-causal-mask-torch-run.json
+          python -c "import json; assert json.load(open('observed-causal-mask-torch-run.json')) == json.load(open('observed-causal-mask-torch.json'))"
