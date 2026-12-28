@@ -94,3 +94,5 @@ jobs:
           python -m pip install playwright==1.62.0
           python -B replay_browser_voice.py --chrome "$(command -v google-chrome)" > observed-browser-voice-run.json
           python -c "import json; assert json.load(open('observed-browser-voice-run.json')) == json.load(open('observed-browser-voice.json'))"
+          python -B replay_voice_rate.py --chrome "$(command -v google-chrome)" > observed-voice-rate-run.json
+          python -c "import json; assert json.load(open('observed-voice-rate-run.json')) == json.load(open('observed-voice-rate.json'))"

@@ -1008,3 +1008,32 @@ network chunking measurements, or a Linger patch.
 ```sh
 python -S -B -m unittest test_pcm_fragment_floor -v
 ```
+
+### The native playback clock is not necessarily the source sample rate
+
+A mono 240-sample fragment at 24 kHz represents 10 ms, not 5 ms on a
+48 kHz output context. The existing same-rate scheduler is extended with
+an explicit trusted source rate: `begin(owner, earliestFrame, sourceRate)`.
+It gives Web Audio the actual rate and advances its output-frame cursor
+by the source duration. The old two-argument call still means equal rates.
+A chunk whose duration is not an integral output frame is refused before
+scheduling; coalesce at a suitable boundary or use an independently tested
+continuous resampler. It does not implement a fractional streaming
+resampler or guarantee artifact-free separately resampled block edges.
+
+The [actual native offline playback replay](replay_voice_rate.py) schedules
+two original constant-valued marker buffers at each of 16, 24 and 48 kHz
+into a 48 kHz Chromium OfflineAudioContext (no speech or hardware).
+The intended lengths are 480 output frames each, with second onset 608.
+A deliberately wrong same-rate interpretation gives only 160/240 frames
+per block at 16/24 kHz and second onset 288/368 respectively. The explicit
+rate version renders all six 480-frame buffers and correct onsets in
+the three rate cases; equal-rate baseline matches. Threshold magnitude
+0.125 on marker amplitude 0.25 is only a fixture activation oracle.
+Fractional 44.1 kHz one-sample chunk is refused. The prior exact
+interruption replay is unchanged. No Linger patch, real-time performance,
+audio device, speech or actual model rate measurement is implied.
+
+```sh
+python -B replay_voice_rate.py --chrome /path/to/chromium
+```
