@@ -1,0 +1,94 @@
+{
+  "sdk_version": "0.27.0",
+  "source_sha256": "07ccbdc3461ff64adcaf0f87ec93279376acb3bb760f47547fd1de3bdacfca91",
+  "model_called": false,
+  "cases": [
+    {
+      "sdk": {
+        "segments": 8,
+        "peak_active": 8,
+        "paused_queue_bytes": 131072,
+        "pcm_exact": true,
+        "all_tasks_settled": true
+      },
+      "bounded": {
+        "segments": 8,
+        "cancelled": false,
+        "peak_active": 3,
+        "paused_generated_bytes": 20480,
+        "queue_bound_respected": true,
+        "pcm_exact": true,
+        "all_tasks_settled": true,
+        "started": 8
+      },
+      "bounded_cancel": {
+        "segments": 8,
+        "cancelled": true,
+        "peak_active": 3,
+        "paused_generated_bytes": 20480,
+        "queue_bound_respected": true,
+        "pcm_exact": false,
+        "all_tasks_settled": true,
+        "started": 3
+      }
+    },
+    {
+      "sdk": {
+        "segments": 32,
+        "peak_active": 32,
+        "paused_queue_bytes": 524288,
+        "pcm_exact": true,
+        "all_tasks_settled": true
+      },
+      "bounded": {
+        "segments": 32,
+        "cancelled": false,
+        "peak_active": 3,
+        "paused_generated_bytes": 20480,
+        "queue_bound_respected": true,
+        "pcm_exact": true,
+        "all_tasks_settled": true,
+        "started": 32
+      },
+      "bounded_cancel": {
+        "segments": 32,
+        "cancelled": true,
+        "peak_active": 3,
+        "paused_generated_bytes": 20480,
+        "queue_bound_respected": true,
+        "pcm_exact": false,
+        "all_tasks_settled": true,
+        "started": 3
+      }
+    },
+    {
+      "sdk": {
+        "segments": 128,
+        "peak_active": 128,
+        "paused_queue_bytes": 2097152,
+        "pcm_exact": true,
+        "all_tasks_settled": true
+      },
+      "bounded": {
+        "segments": 128,
+        "cancelled": false,
+        "peak_active": 3,
+        "paused_generated_bytes": 20480,
+        "queue_bound_respected": true,
+        "pcm_exact": true,
+        "all_tasks_settled": true,
+        "started": 128
+      },
+      "bounded_cancel": {
+        "segments": 128,
+        "cancelled": true,
+        "peak_active": 3,
+        "paused_generated_bytes": 20480,
+        "queue_bound_respected": true,
+        "pcm_exact": false,
+        "all_tasks_settled": true,
+        "started": 3
+      }
+    }
+  ]
+}

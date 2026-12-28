@@ -60,3 +60,18 @@ jobs:
           curl -fsSL --max-time 30 https://raw.githubusercontent.com/huggingface/transformers/f49b28caecaa/src/transformers/models/moonshine/modeling_moonshine.py -o fixture-moonshine.py
           python -B replay_padded_encoder.py fixture-moonshine.py > observed-padded-encoder-run.json
           python -c "import json; assert json.load(open('observed-padded-encoder-run.json')) == json.load(open('observed-padded-encoder.json'))"
+  native-voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Replay pinned installed Agents SDK with fictional PCM
+        run: |
+          python -m pip install 'openai-agents[voice]==0.27.0' 'numpy==2.5.5' 'openai==3.76.1'
+          python -B replay_voice_window.py > observed-voice-window-run.json
+          python -c "import json; assert json.load(open('observed-voice-window-run.json')) == json.load(open('observed-voice-window.json'))"

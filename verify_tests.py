@@ -16,6 +16,9 @@ CORE = (
     "test_float_resample_receipt.FloatResampleTests.test_channel_runs_and_bounds",
     "test_causal_mask_receipt.MaskTests.test_independent_exact_causal_output_length",
     "test_causal_mask_receipt.MaskTests.test_cli_positions_and_count",
+    "test_ordered_audio_window.WindowTests.test_order_and_bounded_admission",
+    "test_ordered_audio_window.WindowTests.test_close_and_failure",
+    "test_ordered_audio_window.WindowTests.test_empty_and_oversized_chunks",
 )
 NATIVE = (
     "test_wave_loop_sndfile_review.NativeSamplerProjectionTests.test_native_loop_endpoints_modes_and_lost_identity",
