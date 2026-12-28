@@ -1,0 +1,1 @@
+{"context_rate": 48000, "hardware_audio": false, "mixed_channel_agrees": true, "new_frames": 256, "new_onset": 384, "old_after_interrupt_frames": 0, "old_played_frames": 256, "source_rate": 24000, "source_tail_discarded": true, "stale_fragment_rejected": true}

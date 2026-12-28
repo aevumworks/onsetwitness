@@ -1037,3 +1037,30 @@ audio device, speech or actual model rate measurement is implied.
 ```sh
 python -B replay_voice_rate.py --chrome /path/to/chromium
 ```
+
+### End-to-end local voice data-path trial: odd fragments, source rate and interruption
+
+The [combined executable example](replay_voice_pipeline.py) connects the
+PCM fragment floor and rate-aware browser scheduler with a single synthetic
+24 kHz source, actual native 48 kHz OfflineAudioContext renderer, and trusted
+local old/new grants. It uses invented constant PCM marker values (no voice,
+microphone, device, network provider or model). The Python framer receives
+7-, 5- and 3-byte fragments; a partial old sample is held at interruption,
+discarded on the new grant, and a late old byte is refused. Only complete
+source frames cross the local Python-to-browser fixture boundary.
+
+The browser initially schedules one old active and one future block.
+At output frame 256 it stops both old nodes, rejects old work, and begins
+the new block at frame 384. The independent rendered-channel oracle checks
+256 played old frames before interruption, zero old support afterwards,
+256 new frames (128 source samples), and mixed-channel agreement.
+
+```sh
+python -m pip install playwright==1.62.0
+python -B replay_voice_pipeline.py --chrome /path/to/chromium
+```
+
+This is a local acceptance example for a multi-agent voice data path,
+not a complete live TTS integration, transport benchmark, physical output
+latency measurement or upstream Linger change. Scheduling may still need
+a continuously resampled, bounded device queue with its own grant validation.

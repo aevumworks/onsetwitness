@@ -96,3 +96,5 @@ jobs:
           python -c "import json; assert json.load(open('observed-browser-voice-run.json')) == json.load(open('observed-browser-voice.json'))"
           python -B replay_voice_rate.py --chrome "$(command -v google-chrome)" > observed-voice-rate-run.json
           python -c "import json; assert json.load(open('observed-voice-rate-run.json')) == json.load(open('observed-voice-rate.json'))"
+          python -B replay_voice_pipeline.py --chrome "$(command -v google-chrome)" > observed-voice-pipeline-run.json
+          python -c "import json; assert json.load(open('observed-voice-pipeline-run.json')) == json.load(open('observed-voice-pipeline.json'))"
