@@ -1162,3 +1162,11 @@ prior completion and interruption tests are separate; no Linger patch.
 ```sh
 python -B replay_incremental_voice_marker.py --chrome /path/to/chromium
 ```
+
+### MP3 segment joins: packet order versus decoded timing
+
+[MP3 join receipt](MP3-JOIN-RECEIPT.md) compares an approved ordered MP3
+segment roster with the actual assembled delivery. A native synthetic
+three-segment concat kept all 27 packet payloads in order but decoded
+3,216 extra samples at 24 kHz; independently decoded segment frame
+counts and PCM are checked separately from packet identity.
