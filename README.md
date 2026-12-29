@@ -1170,3 +1170,22 @@ segment roster with the actual assembled delivery. A native synthetic
 three-segment concat kept all 27 packet payloads in order but decoded
 3,216 extra samples at 24 kHz; independently decoded segment frame
 counts and PCM are checked separately from packet identity.
+
+### Independently decoded WAV clock
+
+[Native offline browser probe](replay_browser_decode_clock.py):
+four complete PCM16 mono WAVs at 24 kHz versus a single WAV containing the
+same source samples. Decode at 24, 44.1 and 48 kHz; record actual decoded
+frame counts, cumulative discrepancy against a floor-based source clock,
+and the independently measured whole-file count. The 2,400-frame cases
+are exact-ratio controls; 2,401 frames at 44.1 kHz tests fractional
+boundaries. The accompanying unit tests model integer truncation, not
+observed browser behavior. The native action records actual measurements
+without forcing the fractional case to a predicted result.
+No codec padding, actual speech, physical playback or resampler quality
+claim is involved. Equal frame counts do not establish equal PCM.
+
+```sh
+python -B -m unittest test_browser_decode_clock
+python -B replay_browser_decode_clock.py --chrome /path/to/chromium
+```
