@@ -1,0 +1,58 @@
+"""Native independent WAV decode comparison with exact-rate source grouping."""
+import argparse
+import json
+from pathlib import Path
+
+from replay_browser_decode_clock import BROWSER
+
+# Reuse exactly the small PCM WAV serializer used by the six-case probe.
+WAV_HELPER = BROWSER.split(" const rows=[];")[0].split("async () => {",1)[1]
+PROGRAM = "async () => {" + WAV_HELPER + r"""
+ const n=2401,count=80,rate=44100;
+ const ctx=new OfflineAudioContext(1,1,rate);
+ const grid=createPcmRateGrid(sourceRate,rate);
+ const all=new Int16Array(n*count),raw=[],aligned=[];
+ const push=(roster,data)=>{if(data.length)roster.push(data)};
+ for(let i=0;i<count;i++){
+  const p=new Int16Array(n);p[100+i]=15000;p[n-100]=-15000;
+  all.set(p,i*n);raw.push(p);push(aligned,grid.push(p));
+ }
+ const tail=grid.finish();
+ if(tail.length!==0)throw Error("unexpected residual for exact total");
+ // Compare original PCM before decode; no sample fabricated or omitted.
+ let pos=0;
+ for(const p of aligned)for(const x of p)if(x!==all[pos++])throw Error("source PCM changed");
+ if(pos!==all.length)throw Error("incomplete source PCM");
+ async function counts(roster){
+  const lengths=[];
+  for(let i=0;i<roster.length;i+=4){
+   const bufs=await Promise.all(roster.slice(i,i+4).map(p=>ctx.decodeAudioData(wav(p))));
+   for(const x of bufs){if(x.sampleRate!==rate)throw Error("wrong rate");lengths.push(x.length)}
+  }
+  return lengths;
+ }
+ const whole=(await ctx.decodeAudioData(wav(all))).length;
+ const direct=await counts(raw),grouped=await counts(aligned);
+ const sum=x=>x.reduce((a,b)=>a+b,0);
+ const result={source_frames:all.length,source_rate:sourceRate,output_rate:rate,
+  packets:count,quantum:grid.quantum,source_pcm_exact:true,
+  decoded_whole:whole,decoded_direct:sum(direct),decoded_aligned:sum(grouped),
+  direct_length_histogram:Object.fromEntries([...new Set(direct)].map(n=>[n,direct.filter(x=>x===n).length])),
+  aligned_source_histogram:Object.fromEntries([...new Set(aligned.map(p=>p.length))].map(n=>[n,aligned.filter(p=>p.length===n).length])),
+  residual:tail.length};
+ if(result.decoded_aligned!==whole)throw Error("aligned decode clock differs");
+ return result;
+}"""
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("--chrome",required=True);a=p.parse_args()
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as pw:
+        browser=pw.chromium.launch(executable_path=a.chrome,headless=True)
+        try:
+            page=browser.new_page();page.route("**/*",lambda route:route.abort())
+            page.add_script_tag(content=Path(__file__).with_name("pcm_rate_grid.js").read_text())
+            print(json.dumps({"browser":browser.version,"result":page.evaluate(PROGRAM)},indent=2))
+        finally:browser.close()
+
+if __name__=="__main__":main()

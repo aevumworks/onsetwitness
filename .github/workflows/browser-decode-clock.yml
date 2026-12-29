@@ -4,11 +4,17 @@ on:
     paths:
       - replay_browser_decode_clock.py
       - test_browser_decode_clock.py
+      - pcm_rate_grid.js
+      - test_pcm_rate_grid.js
+      - replay_browser_rate_grid.py
       - .github/workflows/browser-decode-clock.yml
   pull_request:
     paths:
       - replay_browser_decode_clock.py
       - test_browser_decode_clock.py
+      - pcm_rate_grid.js
+      - test_pcm_rate_grid.js
+      - replay_browser_rate_grid.py
       - .github/workflows/browser-decode-clock.yml
 permissions:
   contents: read
@@ -24,11 +30,19 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install playwright==1.62.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
       - run: python -B -m unittest test_browser_decode_clock
+      - run: node test_pcm_rate_grid.js
       - run: |
           python -B replay_browser_decode_clock.py --chrome "$(command -v google-chrome)" > observed-decode-clock.json
           cat observed-decode-clock.json
+          python -B replay_browser_rate_grid.py --chrome "$(command -v google-chrome)" > observed-rate-grid.json
+          cat observed-rate-grid.json
       - uses: actions/upload-artifact@v4
         with:
           name: browser-decode-clock
-          path: observed-decode-clock.json
+          path: |
+            observed-decode-clock.json
+            observed-rate-grid.json

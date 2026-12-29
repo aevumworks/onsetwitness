@@ -1189,3 +1189,29 @@ claim is involved. Equal frame counts do not establish equal PCM.
 python -B -m unittest test_browser_decode_clock
 python -B replay_browser_decode_clock.py --chrome /path/to/chromium
 ```
+
+Actual [Chrome 159 hosted replay](https://github.com/aevumworks/onsetwitness/actions/runs/52503443703):
+all five exact-ratio cases agreed. Four 2,401-frame source clips decoded at
+44.1 kHz separately yielded 17,644 frames, while one decode yielded 17,647.
+This is frame-count evidence, not an audible quality measurement.
+
+#### An exact-rate PCM grouping primitive
+
+`pcm_rate_grid.js` keeps fewer than `sourceRate/gcd(sourceRate, outputRate)`
+source frames between pushes. For 24 kHz to 44.1 kHz this is at most 79
+frames (3.29 ms of source PCM), independent of packet count. Every emitted
+block has an integer output length; the final unaligned tail is returned
+explicitly and must be handled by the caller. Never carry across unrelated
+speakers, discontinuities or cancelled generations. It copies PCM without
+changing it, does not implement a bandlimited or continuous filter, and
+does not establish waveform equivalence.
+
+```sh
+node test_pcm_rate_grid.js
+python -B replay_browser_rate_grid.py --chrome /path/to/chromium
+```
+
+The native comparison uses 80 diagnostic packets at 2,401 frames each.
+It verifies source PCM conservation and compares actual decoded clock
+lengths for ungrouped, grouped, and continuous WAVs. The browser result
+is recorded by the native action rather than assumed from arithmetic.
