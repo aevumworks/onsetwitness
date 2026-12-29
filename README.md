@@ -1223,3 +1223,31 @@ the rational source clock; use `--require-aligned-clock` when both
 whole-file equality and the source clock are required. A negative clock
 verdict is deliberately retained in the report instead of hidden by a
 hard-coded expected browser output.
+
+The expanded [Chrome 159 calibration](https://github.com/aevumworks/onsetwitness/actions/runs/52504837413)
+resolved the failed assumption precisely: 192,080 source frames at 24 kHz
+correspond to **352,947** frames at 44.1 kHz. Eighty independent decodes
+produced 352,880 frames; source-grid grouping produced 352,947; the
+single whole-file decode produced **352,946**. Hence the rational source
+clock, not a single decoder invocation, is the independent count oracle.
+This is an actual count result on one browser version and fixture,
+not a claim of identical waveforms or universal browser behavior.
+
+`rational_frame_clock.py` checks each ordered decoded boundary against
+the floor of the cumulative rational source clock. It rejects missing,
+duplicate and reordered ordinal evidence; even a compensating late block
+that restores the final total does not erase earlier discrepancies.
+It reports counts only, and does not authenticate PCM content.
+
+```sh
+python -B -m unittest test_rational_frame_clock
+python -B rational_frame_clock.py source-contract.json observed-counts.json
+python -B replay_browser_rate_grid.py --chrome /path/to/chromium --require-source-clock
+```
+
+Source contract example: `{"source_rate":24000,"output_rate":44100,"source_frames":[2401,2401]}`.
+Observation example: `[{"ordinal":0,"decoded_frames":4411},{"ordinal":1,"decoded_frames":4412}]`.
+Exit 0 means every count boundary matches, 1 means count mismatch,
+2 means malformed evidence. The stricter `--require-aligned-clock`
+option additionally requires equality with the native whole-file decode;
+it rejected the observed Chrome 159 case.

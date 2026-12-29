@@ -7,6 +7,8 @@ on:
       - pcm_rate_grid.js
       - test_pcm_rate_grid.js
       - replay_browser_rate_grid.py
+      - rational_frame_clock.py
+      - test_rational_frame_clock.py
       - .github/workflows/browser-decode-clock.yml
   pull_request:
     paths:
@@ -15,6 +17,8 @@ on:
       - pcm_rate_grid.js
       - test_pcm_rate_grid.js
       - replay_browser_rate_grid.py
+      - rational_frame_clock.py
+      - test_rational_frame_clock.py
       - .github/workflows/browser-decode-clock.yml
 permissions:
   contents: read
@@ -33,7 +37,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-      - run: python -B -m unittest test_browser_decode_clock
+      - run: python -B -m unittest test_browser_decode_clock test_rational_frame_clock
       - run: node test_pcm_rate_grid.js
       - run: |
           python -B replay_browser_decode_clock.py --chrome "$(command -v google-chrome)" > observed-decode-clock.json
