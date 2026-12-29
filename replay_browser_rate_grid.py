@@ -34,25 +34,38 @@ PROGRAM = "async () => {" + WAV_HELPER + r"""
  const whole=(await ctx.decodeAudioData(wav(all))).length;
  const direct=await counts(raw),grouped=await counts(aligned);
  const sum=x=>x.reduce((a,b)=>a+b,0);
+ const expected=all.length*rate/sourceRate;
+ const sizes=[80,160,2400,2480,80000,192080];
+ const calibration=[];
+ for(const size of sizes){
+  const decoded=(await ctx.decodeAudioData(wav(new Int16Array(size)))).length;
+  calibration.push({source_frames:size,expected_frames:size*rate/sourceRate,decoded_frames:decoded});
+ }
  const result={source_frames:all.length,source_rate:sourceRate,output_rate:rate,
   packets:count,quantum:grid.quantum,source_pcm_exact:true,
   decoded_whole:whole,decoded_direct:sum(direct),decoded_aligned:sum(grouped),
   direct_length_histogram:Object.fromEntries([...new Set(direct)].map(n=>[n,direct.filter(x=>x===n).length])),
   aligned_source_histogram:Object.fromEntries([...new Set(aligned.map(p=>p.length))].map(n=>[n,aligned.filter(p=>p.length===n).length])),
-  residual:tail.length};
- if(result.decoded_aligned!==whole)throw Error("aligned decode clock differs");
+  residual:tail.length,expected_frames:expected,calibration,
+  whole_matches_expected:whole===expected,aligned_matches_expected:sum(grouped)===expected,
+  aligned_matches_whole:sum(grouped)===whole};
+ // Preserve negative evidence; an equality claim must use the returned verdict.
+ // Source conservation and actual decoder sample rates remain required above.
  return result;
 }"""
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument("--chrome",required=True);a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("--chrome",required=True);p.add_argument("--require-aligned-clock",action="store_true");a=p.parse_args()
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=a.chrome,headless=True)
         try:
             page=browser.new_page();page.route("**/*",lambda route:route.abort())
             page.add_script_tag(content=Path(__file__).with_name("pcm_rate_grid.js").read_text())
-            print(json.dumps({"browser":browser.version,"result":page.evaluate(PROGRAM)},indent=2))
+            result=page.evaluate(PROGRAM)
+            print(json.dumps({"browser":browser.version,"result":result},indent=2),flush=True)
         finally:browser.close()
+    if a.require_aligned_clock and not (result["aligned_matches_whole"] and result["aligned_matches_expected"]):
+        raise SystemExit(1)
 
 if __name__=="__main__":main()

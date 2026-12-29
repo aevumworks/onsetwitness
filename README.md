@@ -1213,5 +1213,13 @@ python -B replay_browser_rate_grid.py --chrome /path/to/chromium
 
 The native comparison uses 80 diagnostic packets at 2,401 frames each.
 It verifies source PCM conservation and compares actual decoded clock
-lengths for ungrouped, grouped, and continuous WAVs. The browser result
-is recorded by the native action rather than assumed from arithmetic.
+lengths for ungrouped, grouped, and continuous WAVs. The first [80-packet native run](https://github.com/aevumworks/onsetwitness/actions/runs/52504069545)
+rejected the assumption that exact-rate grouping necessarily equals the
+whole-file decoded length. The error occurred after the source PCM
+conservation check passed. Do not treat integer-rate alignment alone as
+a decoder acceptance guarantee. The expanded native replay reports actual
+whole/direct/grouped counts and checks several exact-ratio sizes against
+the rational source clock; use `--require-aligned-clock` when both
+whole-file equality and the source clock are required. A negative clock
+verdict is deliberately retained in the report instead of hidden by a
+hard-coded expected browser output.
