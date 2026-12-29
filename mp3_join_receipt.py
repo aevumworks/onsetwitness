@@ -79,10 +79,10 @@ def observe(path,expected_sha=None):
     return rate,channels,packets,pcm
 
 
-def compare(root,contract,delivered):
+def decode_roster(root,contract):
     rows=validate_plan(contract);root=Path(root).resolve(strict=True)
     if not root.is_dir():raise ValueError("ordinary source root required")
-    rate=channels=None;packets=[];counts=[];expected=hashlib.sha256();total_bytes=0
+    rate=channels=None;packets=[];counts=[];parts=[];total_bytes=0
     for row in rows:
         path=(root/PurePosixPath(row["path"])).resolve(strict=True)
         if not path.is_relative_to(root):raise ValueError("source outside approved root")
@@ -91,12 +91,17 @@ def compare(root,contract,delivered):
         r,c,p,pcm=observe(path,row["sha256"])
         if rate is None:rate,channels=r,c
         if (r,c)!=(rate,channels):raise ValueError("inconsistent approved sample formats")
-        counts.append(len(pcm)//(2*c));expected.update(pcm);packets.extend(p)
+        counts.append(len(pcm)//(2*c));parts.append(pcm);packets.extend(p)
         if sum(counts)>MAX_SECONDS*rate or len(packets)>10000:raise ValueError("aggregate output budget")
+    return rate,channels,packets,counts,b"".join(parts)
+
+
+def compare(root,contract,delivered):
+    rate,channels,packets,counts,expected=decode_roster(root,contract)
     r,c,p,pcm=observe(Path(delivered).resolve(strict=True))
     if (r,c)!=(rate,channels):raise ValueError("delivery sample format differs or unsupported")
     actual=len(pcm)//(2*channels);planned=sum(counts)
-    match_packets=p==packets;match_pcm=hashlib.sha256(pcm).hexdigest()==expected.hexdigest()
+    match_packets=p==packets;match_pcm=hashlib.sha256(pcm).hexdigest()==hashlib.sha256(expected).hexdigest()
     return {"scope":"ordered_approved_mp3_native_packet_and_s16le_timeline",
             "matched":match_packets and match_pcm and actual==planned,
             "sample_rate":rate,"channels":channels,"approved_segment_frames":counts,

@@ -56,3 +56,42 @@ verify the resulting timing instead of expecting identical MP3 packets.
 ```sh
 python -B -m unittest test_mp3_join_receipt -v
 ```
+
+## Construct the intended PCM timeline instead of copying MP3 packets
+
+For workflows with access to the independently approved source segments,
+the same pinned roster can be used to produce a new exact literal PCM
+WAV rather than attempting gapless compressed-frame joining:
+
+```sh
+python -B mp3_join_to_wav.py source-folder approved.json \
+  --out joined.wav --require-contract-sha256 APPROVED_CONTRACT_DIGEST
+```
+
+The compiler decodes each original segment separately with the same
+native FFmpeg decoder, preserves order and exact sample frame interval,
+and concatenates the resulting S16LE bytes. It does not resample,
+normalize, mix or perform a second lossy encode. Both packet-join receipt
+and compiler use the same independently pinned segment roster validation.
+Before publication the new WAV header and every sample byte are read
+back. The returned receipt includes the native sample rate, channels,
+frame count, SHA-256 of decoded PCM, and each source segment's
+half-open frame interval. Source files are unchanged.
+
+The native three-segment fixture now yields exactly 10,800 frames
+(0–2400, 2400–6000, 6000–10800), with identical PCM to separately
+decoded reference segments as confirmed by a second FFmpeg decode of
+the output WAV. No 134 ms accumulation. This is a file-based bounded
+compiler, not a real-time scheduling or playback guarantee.
+
+Publication uses an independently validated sibling temporary file and
+exclusive hard-link creation. If output appears while preparing the WAV,
+or the filesystem does not support hard links, it refuses rather than
+overwriting. Use a trusted local filesystem and new .wav output path.
+No implicit replacement/fallback is attempted. Status 0 means published,
+2 means unavailable; if the process or filesystem fails after exclusive
+publication, inspect the output before retrying.
+
+```sh
+python -B -m unittest test_mp3_join_receipt test_mp3_join_to_wav -v
+```
