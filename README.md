@@ -535,6 +535,8 @@ metadata, prescribe gain, certify standards conformance/true peak, or
 assess actual playback or perceptual quality.
 [Raw native observations](observed-loudness-projection.json).
 
+[Sample and native peak policy review](PEAK-POLICY-REVIEW.md): all twelve diagnostic signals pass the same stored sample cap; five fail the native FFmpeg reported input peak cap despite identical integer peak within each group.
+
 ## Ogg Opus: equal packet hashes and equal duration can still shift audible samples
 
 [Ogg Opus RFC 7845](https://www.rfc-editor.org/rfc/rfc7845.html) defines
