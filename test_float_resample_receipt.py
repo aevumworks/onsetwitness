@@ -68,3 +68,32 @@ class FloatResampleTests(unittest.TestCase):
             p.write_bytes(okay)
             self.assertEqual(subprocess.run(cmd,capture_output=True,timeout=30).returncode,0)
         print(json.dumps({"mono":rows,"stereo_output":r["output"]},sort_keys=True))
+
+    def test_finite_block_fast_path_preserves_nonfinite_channel_ranges(self):
+        import math
+        from itertools import groupby
+        for bits,fmt in ((32,"<f"),(64,"<d")):
+            for channels in (1,2):
+                block=65536//(bits//8)//channels
+                frames=block*3+3
+                for mode in ("finite","mixed","dense"):
+                    values=[-0.0 if i%2 else 0.125 for i in range(frames*channels)]
+                    if mode=="mixed":
+                        for f in (0,block-1,block,2*block+1,frames-1):
+                            values[f*channels]=float("nan")
+                        for f in range(block-2,block+2):
+                            values[f*channels+channels-1]=float("inf")
+                    elif mode=="dense":
+                        for f in range(0,frames,2):
+                            values[f*channels]=float("-inf")
+                    raw=b"".join(struct.pack(fmt,v) for v in values)
+                    got=nonfinite_ranges(raw,bits,channels)
+                    rows=[]
+                    for c in range(channels):
+                        indices=[i for i in range(frames) if not math.isfinite(values[i*channels+c])]
+                        spans=[]
+                        for _,g in groupby(enumerate(indices),lambda p:p[1]-p[0]):
+                            run=[v for _,v in g];spans.append([run[0],run[-1]+1])
+                        rows.append({"channel_zero_based":c,"nonfinite_samples":len(indices),"run_count":len(spans),
+                                     "runs":spans[:256],"ranges_truncated":len(spans)>256})
+                    self.assertEqual(got,{"frames":frames,"nonfinite_samples":sum(r["nonfinite_samples"] for r in rows),"channels":rows})

@@ -28,6 +28,7 @@ CORE = (
     "test_float_wave_receipt.FloatWaveTests.test_exact_categories_and_format_bounds",
     "test_float_wave_receipt.FloatWaveTests.test_zero_block_skip_keeps_exact_first_positions",
     "test_float_resample_receipt.FloatResampleTests.test_channel_runs_and_bounds",
+    "test_float_resample_receipt.FloatResampleTests.test_finite_block_fast_path_preserves_nonfinite_channel_ranges",
     "test_peak_policy_review.PeakPolicy.test_near_boundary_and_distinct_gates",
     "test_mono_sum_review.MonoSumReviewTests.test_exact_block_ratio_against_fraction_oracle",
     "test_mono_sum_review.MonoSumReviewTests.test_silent_blocks_and_partial_tail_exact",
