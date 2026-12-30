@@ -470,6 +470,32 @@ extensible formats. This is an explicit marker/PCM receipt, not a general
 WAV validator, DAW round-trip certificate, audio quality assessment, or
 claim that every FFmpeg version discards every form of cue data.
 
+## Faster exact alignment extrema
+
+For one fixed window width every energy shares the same positive
+denominator `width * 32768**2`. Compare rolling integer sums instead
+of allocating one reduced fraction at every possible start; only
+construct fractions for the two selected extrema. Shared-offset
+differences use the same principle, including negative differences.
+First-witness tie handling, input validation, exact threshold comparison
+and the public streaming `powers()` API remain unchanged.
+
+```sh
+python -B benchmark_integer_extrema.py --frames 300000 --repeats 3
+```
+
+The benchmark creates deterministic signed-integer calibration arrays,
+not recorded audio. It compares integer extrema against the exact
+fraction-stream reference, requires equality for the entire reports,
+and emits report hashes plus local timing medians. An observed direct
+old-source versus new-source run on Python 3.12.16 used 299,744
+candidate positions: one audit fell from 0.957 to 0.143 seconds, and
+the shared-offset comparison from 1.891 to 0.284 seconds. Exact reports
+agreed, including selected start positions. These are local
+illustrative measurements, not a platform-independent speed guarantee.
+The existing independent direct-sum reference and stream API tests
+remain part of CI; timing thresholds are not.
+
 ## Continuous test verification
 
 The [repository workflow](.github/workflows/test.yml) runs the

@@ -7,6 +7,7 @@ import unittest
 
 CORE = (
     "test_onset.PowerTests.test_exhaustive_start_ranges",
+    "test_onset.PowerTests.test_stream_api_retains_exact_fraction_and_order",
     "test_silence_interval_receipt.SilenceIntervalTests.test_exhaustive_clock_and_roster",
     "test_silence_interval_receipt.SilenceIntervalTests.test_captured_native_packetization",
     "test_mp3_join_receipt.MP3JoinTests.test_contract_bounds_and_relative_paths",
@@ -74,7 +75,7 @@ def main():
     if args.native:
         suite=loader.discover(".")
     else:
-        suite=loader.loadTestsFromNames(("test_onset",*CORE[1:]))
+        suite=loader.loadTestsFromNames(("test_onset",*(name for name in CORE if not name.startswith("test_onset."))))
     result=unittest.TextTestRunner(verbosity=2,resultclass=ReceiptResult).run(suite)
     required=set(CORE+(NATIVE if args.native else ()))
     missing=sorted(required-result.passed)

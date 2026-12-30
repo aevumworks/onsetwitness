@@ -6,7 +6,7 @@ import struct
 from tempfile import TemporaryDirectory
 import unittest
 
-from onset import audit, compare, dbfs, read_wav
+from onset import audit, compare, dbfs, read_wav, powers
 
 
 def reference(samples, window, lo, hi):
@@ -40,6 +40,15 @@ class PowerTests(unittest.TestCase):
                                      else "alignment_sensitive" if any(passes)
                                      else "all_below")
                             self.assertEqual(got["classification"], label)
+
+    def test_stream_api_retains_exact_fraction_and_order(self):
+        samples=[32767,-32768,3,-3,0,0,16384]
+        for width in range(1,len(samples)+1):
+            expected=reference(samples,width,0,len(samples)-width)
+            self.assertEqual(list(powers(samples,width,0,len(samples)-width)),list(expected.items()))
+        for invalid in ([32768],[True],[]):
+            with self.assertRaises(ValueError):
+                list(powers(invalid,1,0,0))
 
     def test_dbfs_is_display_only(self):
         self.assertIsNone(dbfs(Fraction(0)))
