@@ -32,3 +32,24 @@ remain required in native CI.
 python -B -m unittest test_chunk_resample_review -v
 python -B verify_tests.py
 ```
+
+### Boundary-count receipt under persistent mismatch
+
+The separate count-only rational clock receipt retains the first sixteen
+discrepancy details and the exact total mismatch count. It no longer
+constructs a dictionary per additional discrepancy solely to discard it
+at report time. All observations, including late invalid rows, are still
+validated.
+
+A 100,000-block synthetic 24 kHz to 44.1 kHz clock (2,400 source
+frames each, expected 4,410 decoded frames each) receives one frame
+less at ordinal 1 and one frame more at the final ordinal. Compared
+with `6248027`, both full reports are identical: 99,998 mismatched
+boundaries, final delta zero, first 16 details preserved. Local Python
+3.12 tracemalloc peak during reconciliation (inputs already allocated)
+was 28,394,212 bytes before and 2,056 bytes after. This is extra Python
+allocation, not total application memory or audio processing performance.
+
+```sh
+python -B -m unittest test_rational_frame_clock test_browser_decode_clock
+```

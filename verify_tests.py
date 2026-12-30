@@ -6,6 +6,7 @@ import subprocess
 import unittest
 
 CORE = (
+    "test_rational_frame_clock.ClockTests.test_bounded_discrepancy_evidence_preserves_count_and_order",
     "test_chunk_resample_review.ChunkResampleTests.test_block_skip_matches_direct_pcm_reference",
     "test_onset.PowerTests.test_exhaustive_start_ranges",
     "test_onset.PowerTests.test_stream_api_retains_exact_fraction_and_order",

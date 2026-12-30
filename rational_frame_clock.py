@@ -23,12 +23,14 @@ def reconcile(contract, observed):
     if not isinstance(widths,list) or not 1<=len(widths)<=MAX_BLOCKS:
         raise ValueError("invalid source block roster")
     for n in widths:integer(n,1,MAX_FRAMES,"source frame count")
-    if sum(widths)>MAX_FRAMES or sum(widths)*b//a>MAX_FRAMES:
+    total = sum(widths)
+    if total>MAX_FRAMES or total*b//a>MAX_FRAMES:
         raise ValueError("clock exceeds safe frame budget")
     if not isinstance(observed,list) or len(observed)!=len(widths):
         raise ValueError("observation roster mismatch")
     source_total=observed_total=0
     discrepancies=[]
+    mismatch_count=0
     for i,(n,r) in enumerate(zip(widths,observed)):
         if not isinstance(r,dict) or set(r)!={"ordinal","decoded_frames"}:
             raise ValueError("invalid observation fields")
@@ -39,13 +41,17 @@ def reconcile(contract, observed):
         if observed_total>MAX_FRAMES:raise ValueError("observed clock exceeds budget")
         expected=source_total*b//a
         error=observed_total-expected
-        if error:discrepancies.append({"ordinal":i,"expected_end":expected,
-            "observed_end":observed_total,"delta_frames":error})
+        if error:
+            mismatch_count += 1
+            # Only the first sixteen details are part of the public receipt.
+            if len(discrepancies) < 16:
+                discrepancies.append({"ordinal":i,"expected_end":expected,
+                    "observed_end":observed_total,"delta_frames":error})
     ideal=source_total*b//a
-    return {"matched":not discrepancies,"source_frames":source_total,
+    return {"matched":not mismatch_count,"source_frames":source_total,
         "expected_output_frames":ideal,"observed_output_frames":observed_total,
         "final_delta_frames":observed_total-ideal,
-        "mismatched_boundaries":len(discrepancies),"first_discrepancies":discrepancies[:16]}
+        "mismatched_boundaries":mismatch_count,"first_discrepancies":discrepancies}
 
 def read_json(path):
     with Path(path).open("rb") as f:data=f.read(8*1024*1024+1)

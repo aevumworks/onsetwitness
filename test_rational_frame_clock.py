@@ -24,4 +24,19 @@ class ClockTests(unittest.TestCase):
         widths=[2401]*10000
         n=lambda i:i*2401*44100//24000
         self.assertTrue(receipt(widths,[n(i+1)-n(i) for i in range(len(widths))])["matched"])
+    def test_bounded_discrepancy_evidence_preserves_count_and_order(self):
+        widths=[2400]*100000
+        # Every boundary after the first is one frame short until the
+        # final correction; exact final count cannot hide 99,998 failures.
+        counts=[4410,4409]+[4410]*99997+[4411]
+        r=receipt(widths,counts)
+        self.assertEqual(r["mismatched_boundaries"],99998)
+        self.assertEqual(r["final_delta_frames"],0)
+        self.assertFalse(r["matched"])
+        self.assertEqual(r["first_discrepancies"],[
+            dict(ordinal=i,expected_end=(i+1)*4410,
+                 observed_end=(i+1)*4410-1,delta_frames=-1)
+            for i in range(1,17)])
+        counts[-1]=-1
+        with self.assertRaises(ValueError):receipt(widths,counts)
 if __name__=="__main__":unittest.main()
