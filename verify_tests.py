@@ -26,6 +26,7 @@ CORE = (
     "test_verify_tests.ReceiptResultTest.test_only_actual_success_is_recorded",
     "test_opus_boundary_receipt.OpusBoundaryTests.test_crc_and_supported_header",
     "test_float_wave_receipt.FloatWaveTests.test_exact_categories_and_format_bounds",
+    "test_float_wave_receipt.FloatWaveTests.test_zero_block_skip_keeps_exact_first_positions",
     "test_float_resample_receipt.FloatResampleTests.test_channel_runs_and_bounds",
     "test_peak_policy_review.PeakPolicy.test_near_boundary_and_distinct_gates",
     "test_mono_sum_review.MonoSumReviewTests.test_exact_block_ratio_against_fraction_oracle",
@@ -54,6 +55,7 @@ NATIVE = (
     "test_peak_policy_review.PeakPolicy.test_native_equal_sample_peaks_different_filter_peaks",
     "test_opus_boundary_receipt.OpusBoundaryTests.test_actual_native_boundaries",
     "test_float_wave_receipt.FloatWaveTests.test_actual_float_to_integer_hides_nonfinite_categories",
+    "test_float_wave_receipt.FloatWaveTests.test_actual_native_silent_float_blocks",
     "test_float_resample_receipt.FloatResampleTests.test_actual_single_nan_resampling_spreads_and_integer_masks",
 )
 

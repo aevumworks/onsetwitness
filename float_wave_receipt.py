@@ -58,17 +58,26 @@ def audit(raw):
     counters={name:0 for name in ("nan","positive_infinity","negative_infinity",
                                   "finite_over_unity","negative_zero","subnormal")}
     first={}
-    for i,(word,) in enumerate(struct.iter_unpack("<I" if bits==32 else "<Q",data)):
-        magnitude=word&(sign_mask-1)
-        cat=None
-        if magnitude&exp_mask==exp_mask:
-            cat="nan" if magnitude&fraction_mask else ("negative_infinity" if word&sign_mask else "positive_infinity")
-        elif magnitude>unity:cat="finite_over_unity"
-        elif word==sign_mask:cat="negative_zero"
-        elif magnitude and magnitude&exp_mask==0:cat="subnormal"
-        if cat:
-            counters[cat]+=1
-            if cat not in first:first[cat]={"frame_zero_based":i//channels,"channel_zero_based":i%channels}
+    word_bytes=bits//8
+    zero_block=bytes(65536)
+    # All positive-zero words have no reported category. Check whole
+    # aligned byte blocks first, keeping the exact raw-word classifier
+    # for every block containing any nonzero byte (including signed zero).
+    for offset in range(0,len(data),len(zero_block)):
+        block=data[offset:offset+len(zero_block)]
+        if block.tobytes()==zero_block[:len(block)]:
+            continue
+        for i,(word,) in enumerate(struct.iter_unpack("<I" if bits==32 else "<Q",block),offset//word_bytes):
+            magnitude=word&(sign_mask-1)
+            cat=None
+            if magnitude&exp_mask==exp_mask:
+                cat="nan" if magnitude&fraction_mask else ("negative_infinity" if word&sign_mask else "positive_infinity")
+            elif magnitude>unity:cat="finite_over_unity"
+            elif word==sign_mask:cat="negative_zero"
+            elif magnitude and magnitude&exp_mask==0:cat="subnormal"
+            if cat:
+                counters[cat]+=1
+                if cat not in first:first[cat]={"frame_zero_based":i//channels,"channel_zero_based":i%channels}
     nonfinite=sum(counters[n] for n in ("nan","positive_infinity","negative_infinity"))
     return {"format_bits":bits,"channels":channels,"sample_rate":rate,"frames":frames,
             "samples":frames*channels,"nonfinite_samples":nonfinite,"categories":counters,

@@ -60,6 +60,45 @@ class FloatWaveTests(unittest.TestCase):
             p=subprocess.run([sys.executable,"-B","float_wave_receipt.py",str(path)],capture_output=True,text=True)
             self.assertEqual(p.returncode,2);self.assertEqual(p.stdout,"")
 
+    def test_zero_block_skip_keeps_exact_first_positions(self):
+        for bits in (32,64):
+            block=65536//(bits//8)
+            for channels in (1,2):
+                n=block*3+2
+                words=[0]*n
+                all_zero=audit(fixture(words,bits,channels))
+                self.assertEqual(sum(all_zero["categories"].values()),0)
+                self.assertEqual(all_zero["first_occurrence"],{})
+                events=[
+                    ("negative_zero",block-1,word(-0.,bits)),
+                    ("subnormal",block,1),
+                    ("finite_over_unity",block+1,word(-1.25,bits)),
+                    ("positive_infinity",2*block,word(float("inf"),bits)),
+                    ("negative_infinity",2*block+1,word(-float("inf"),bits)),
+                    ("nan",n-1,word(float("nan"),bits)),
+                ]
+                for _,i,w in events:words[i]=w
+                words[n-2]=word(-0.,bits)
+                r=audit(fixture(words,bits,channels,True))
+                self.assertEqual(r["nonfinite_samples"],3)
+                self.assertEqual(r["categories"],{cat:2 if cat=="negative_zero" else 1 for cat,_,_ in events})
+                self.assertEqual(r["first_occurrence"],{cat:{"frame_zero_based":i//channels,"channel_zero_based":i%channels}
+                                                        for cat,i,_ in events})
+
+    @unittest.skipUnless(shutil.which("ffmpeg"),"optional native FFmpeg")
+    def test_actual_native_silent_float_blocks(self):
+        with tempfile.TemporaryDirectory() as td:
+            for bits in (32,64):
+                p=Path(td)/f"silence-{bits}.wav"
+                subprocess.run(["ffmpeg","-v","error","-nostdin","-f","lavfi",
+                                "-i","anullsrc=r=48000:cl=stereo","-t","0.5",
+                                "-c:a",f"pcm_f{bits}le",str(p)],check=True,timeout=20)
+                raw=p.read_bytes();r=audit(raw)
+                self.assertEqual((r["format_bits"],r["frames"],r["samples"]),(bits,24000,48000))
+                self.assertEqual(sum(r["categories"].values()),0)
+                self.assertEqual(r["first_occurrence"],{})
+                self.assertEqual(p.read_bytes(),raw)
+
     @unittest.skipUnless(shutil.which("ffmpeg"),"optional native FFmpeg")
     def test_actual_float_to_integer_hides_nonfinite_categories(self):
         values=[0.,.5,-.5,float("nan"),float("inf"),-float("inf"),1.25,-1.25,-0.,1.,-1.]
