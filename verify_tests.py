@@ -7,6 +7,8 @@ import unittest
 
 CORE = (
     "test_onset.PowerTests.test_exhaustive_start_ranges",
+    "test_silence_interval_receipt.SilenceIntervalTests.test_exhaustive_clock_and_roster",
+    "test_silence_interval_receipt.SilenceIntervalTests.test_captured_native_packetization",
     "test_mp3_join_receipt.MP3JoinTests.test_contract_bounds_and_relative_paths",
     "test_mp3_join_to_wav.MP3PCMTests.test_no_overwrite_even_on_publication_race",
     "test_opus_gain_receipt.OpusGainTests.test_literal_gain_presence_and_invalid_duplicates",
@@ -33,6 +35,7 @@ CORE = (
     "test_browser_voice_oracle.BrowserVoiceOracleTests.test_frame_coverage_not_just_count",
 )
 NATIVE = (
+    "test_silence_interval_receipt.SilenceIntervalTests.test_native_frame_packet_controls",
     "test_mp3_join_receipt.MP3JoinTests.test_actual_concat_preserves_packet_roster_but_extends_pcm",
     "test_mp3_join_to_wav.MP3PCMTests.test_native_independent_decode_reconstructs_exact_timeline",
     "test_opus_gain_receipt.OpusGainTests.test_native_remux_tags_preserve_samples_but_change_gain_declaration",

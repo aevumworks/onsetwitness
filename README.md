@@ -1253,3 +1253,7 @@ Exit 0 means every count boundary matches, 1 means count mismatch,
 2 means malformed evidence. The stricter `--require-aligned-clock`
 option additionally requires equality with the native whole-file decode;
 it rejected the observed Chrome 159 case.
+
+### Silence interval delivery
+
+[Native silence interval review](SILENCE-INTERVAL-REVIEW.md): unchanged synthetic PCM, 12 native packetization trials; frame metadata preserves only 3 of 12 independently approved interval rosters.
