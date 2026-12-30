@@ -11,6 +11,7 @@ CORE = (
     "test_onset.PowerTests.test_exhaustive_start_ranges",
     "test_onset.PowerTests.test_stream_api_retains_exact_fraction_and_order",
     "test_silence_interval_receipt.SilenceIntervalTests.test_exhaustive_clock_and_roster",
+    "test_silence_interval_receipt.SilenceIntervalTests.test_ordered_overlap_and_unordered_fallback",
     "test_silence_interval_receipt.SilenceIntervalTests.test_captured_native_packetization",
     "test_mp3_join_receipt.MP3JoinTests.test_contract_bounds_and_relative_paths",
     "test_mp3_join_to_wav.MP3PCMTests.test_no_overwrite_even_on_publication_race",

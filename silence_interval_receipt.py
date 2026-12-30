@@ -40,6 +40,29 @@ def review(expected, starts, ends, frames):
         a,b=Counter(approved),Counter(observed)
         return {"missing":sum((a-b).values()),"unexpected":sum((b-a).values()),
                 "ordered_match":list(approved)==list(observed)}
-    left=compare([a for a,b in expected],starts)
-    right=compare([b for a,b in expected],ends)
+    def compare_ordered(endpoint, observed):
+        # Approved intervals are strictly ordered; each endpoint is unique.
+        # Count multiset overlap by merging ordered observations without
+        # allocating two counters or endpoint lists. Unordered input retains
+        # the general Counter semantics (including duplicate observations).
+        if type(expected) not in (list,tuple) or type(observed) not in (list,tuple):
+            return compare([row[endpoint] for row in expected],observed)
+        index=matched=0
+        previous=-1
+        for value in observed:
+            if type(value) is not int or not 0<=value<=frames:
+                raise ValueError("invalid observed sample boundary")
+            if value<previous:
+                return compare([row[endpoint] for row in expected],observed)
+            previous=value
+            while index<len(expected) and expected[index][endpoint]<value:
+                index+=1
+            if index<len(expected) and expected[index][endpoint]==value:
+                matched+=1
+                index+=1
+        return {"missing":len(expected)-matched,
+                "unexpected":len(observed)-matched,
+                "ordered_match":len(expected)==len(observed)==matched}
+    left=compare_ordered(0,starts)
+    right=compare_ordered(1,ends)
     return {"matched":left["ordered_match"] and right["ordered_match"],"starts":left,"ends":right}
