@@ -16,15 +16,21 @@ def assess(raw,block_frames,minimum):
     n=len(raw)//4
     total_l=total_r=total_mix=0
     low=silent=blocks=0;first_low=None;worst=None;block_l=block_r=block_mix=0
+    # The CLI uses exact rational thresholds. Keep the same comparison
+    # for other numeric callers while avoiding one Fraction per block.
+    threshold=(minimum.numerator,minimum.denominator) if type(minimum) is Fraction else None
     for i,(l,r) in enumerate(struct.iter_unpack("<hh",raw),1):
         block_l+=l*l;block_r+=r*r;block_mix+=(l+r)**2
         if i%block_frames==0 or i==n:
             total_l+=block_l;total_r+=block_r;total_mix+=block_mix
             if block_l+block_r==0:silent+=1
             else:
-                value=Fraction(block_mix,2*(block_l+block_r))
-                worst=value if worst is None else min(worst,value)
-                if value<minimum:
+                numerator, denominator = block_mix, 2*(block_l+block_r)
+                if worst is None or numerator*worst[1] < worst[0]*denominator:
+                    worst = (numerator,denominator)
+                below = (numerator*threshold[1] < threshold[0]*denominator
+                         if threshold is not None else Fraction(numerator,denominator)<minimum)
+                if below:
                     low+=1
                     if first_low is None:first_low=blocks*block_frames
             blocks+=1
@@ -33,7 +39,7 @@ def assess(raw,block_frames,minimum):
     return {"frames":n,"block_frames":block_frames,"blocks":blocks,
             "left_sample_square_sum":total_l,"right_sample_square_sum":total_r,
             "mean_channel_power_ratio_retained":str(ratio) if ratio is not None else None,
-            "minimum_non_silent_block_ratio":str(worst) if worst is not None else None,
+            "minimum_non_silent_block_ratio":str(Fraction(*worst)) if worst is not None else None,
             "minimum_declared_ratio":str(minimum),"blocks_below":low,
             "silent_blocks":silent,"first_below_start_frame":first_low}
 

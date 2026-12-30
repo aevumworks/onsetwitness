@@ -33,6 +33,30 @@ class MonoSumReviewTests(unittest.TestCase):
         self.assertEqual(silence["silent_blocks"],2)
         self.assertIsNone(silence["mean_channel_power_ratio_retained"])
 
+    def test_exact_block_ratio_against_fraction_oracle(self):
+        rng = random.Random(753)
+        pairs = [(0, 0), (-32768, 32767), (-32768, -32768)]
+        pairs += [(rng.randrange(-32768, 32768), rng.randrange(-32768, 32768))
+                  for _ in range(377)]
+        raw = b"".join(struct.pack("<hh", *pair) for pair in pairs)
+        for width in (1, 2, 3, 7, 32, 379, 380, 381, 1024):
+            ratios = []
+            for start in range(0, len(pairs), width):
+                block = pairs[start:start+width]
+                denom = 2*sum(a*a+b*b for a,b in block)
+                ratios.append(Fraction(sum((a+b)**2 for a,b in block), denom)
+                              if denom else None)
+            for threshold in (Fraction(0), Fraction(1), Fraction(1,4),
+                              Fraction(1,2), .25, .1, 0, 1):
+                got = assess(raw, width, threshold)
+                low = [i for i,v in enumerate(ratios) if v is not None and v<threshold]
+                valid = [v for v in ratios if v is not None]
+                self.assertEqual(got["blocks_below"],len(low))
+                self.assertEqual(got["first_below_start_frame"],low[0]*width if low else None)
+                self.assertEqual(got["minimum_non_silent_block_ratio"],str(min(valid)))
+                self.assertEqual(got["silent_blocks"],ratios.count(None))
+                self.assertEqual(got["blocks"],len(ratios))
+
     @unittest.skipUnless(shutil.which("ffmpeg"),"requires FFmpeg")
     def test_real_mono_conversion(self):
         with TemporaryDirectory() as t:
