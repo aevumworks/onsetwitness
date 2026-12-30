@@ -15,26 +15,48 @@ def assess(raw,block_frames,minimum):
             or not 0<=minimum<=1):raise ValueError("invalid sample budget, block, or threshold")
     n=len(raw)//4
     total_l=total_r=total_mix=0
-    low=silent=blocks=0;first_low=None;worst=None;block_l=block_r=block_mix=0
+    low=silent=blocks=0;first_low=None;worst=None
     # The CLI uses exact rational thresholds. Keep the same comparison
     # for other numeric callers while avoiding one Fraction per block.
     threshold=(minimum.numerator,minimum.denominator) if type(minimum) is Fraction else None
-    for i,(l,r) in enumerate(struct.iter_unpack("<hh",raw),1):
-        block_l+=l*l;block_r+=r*r;block_mix+=(l+r)**2
-        if i%block_frames==0 or i==n:
-            total_l+=block_l;total_r+=block_r;total_mix+=block_mix
-            if block_l+block_r==0:silent+=1
-            else:
-                numerator, denominator = block_mix, 2*(block_l+block_r)
-                if worst is None or numerator*worst[1] < worst[0]*denominator:
-                    worst = (numerator,denominator)
-                below = (numerator*threshold[1] < threshold[0]*denominator
-                         if threshold is not None else Fraction(numerator,denominator)<minimum)
-                if below:
-                    low+=1
-                    if first_low is None:first_low=blocks*block_frames
-            blocks+=1
-            block_l=block_r=block_mix=0
+    # For ordinary diagnostic blocks, test exact zero bytes before
+    # decoding samples. This skips genuinely silent blocks in C while
+    # preserving one report entry per original block. Small blocks keep
+    # the single streaming pass to avoid excessive slice overhead.
+    if block_frames>=128 and type(raw) is bytes:
+        def block_sums():
+            width=block_frames*4
+            view=memoryview(raw)
+            for start in range(0,len(raw),width):
+                end=min(len(raw),start+width)
+                if raw.count(b"\0",start,end)==end-start:
+                    yield 0,0,0
+                    continue
+                lsum=rsum=mix=0
+                for l,r in struct.iter_unpack("<hh",view[start:end]):
+                    lsum+=l*l;rsum+=r*r;mix+=(l+r)**2
+                yield lsum,rsum,mix
+    else:
+        def block_sums():
+            lsum=rsum=mix=0
+            for i,(l,r) in enumerate(struct.iter_unpack("<hh",raw),1):
+                lsum+=l*l;rsum+=r*r;mix+=(l+r)**2
+                if i%block_frames==0 or i==n:
+                    yield lsum,rsum,mix
+                    lsum=rsum=mix=0
+    for block_l,block_r,block_mix in block_sums():
+        total_l+=block_l;total_r+=block_r;total_mix+=block_mix
+        if block_l+block_r==0:silent+=1
+        else:
+            numerator, denominator = block_mix, 2*(block_l+block_r)
+            if worst is None or numerator*worst[1] < worst[0]*denominator:
+                worst = (numerator,denominator)
+            below = (numerator*threshold[1] < threshold[0]*denominator
+                     if threshold is not None else Fraction(numerator,denominator)<minimum)
+            if below:
+                low+=1
+                if first_low is None:first_low=blocks*block_frames
+        blocks+=1
     ratio=Fraction(total_mix,2*(total_l+total_r)) if total_l+total_r else None
     return {"frames":n,"block_frames":block_frames,"blocks":blocks,
             "left_sample_square_sum":total_l,"right_sample_square_sum":total_r,

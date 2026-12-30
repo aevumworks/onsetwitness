@@ -30,6 +30,7 @@ CORE = (
     "test_float_resample_receipt.FloatResampleTests.test_channel_runs_and_bounds",
     "test_peak_policy_review.PeakPolicy.test_near_boundary_and_distinct_gates",
     "test_mono_sum_review.MonoSumReviewTests.test_exact_block_ratio_against_fraction_oracle",
+    "test_mono_sum_review.MonoSumReviewTests.test_silent_blocks_and_partial_tail_exact",
     "test_causal_mask_receipt.MaskTests.test_independent_exact_causal_output_length",
     "test_causal_mask_receipt.MaskTests.test_cli_positions_and_count",
     "test_ordered_audio_window.WindowTests.test_order_and_bounded_admission",

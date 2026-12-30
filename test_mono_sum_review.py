@@ -57,6 +57,24 @@ class MonoSumReviewTests(unittest.TestCase):
                 self.assertEqual(got["silent_blocks"],ratios.count(None))
                 self.assertEqual(got["blocks"],len(ratios))
 
+    def test_silent_blocks_and_partial_tail_exact(self):
+        pairs=[(0,0)]*256+[(32767,-32768)]+[(0,0)]*383+[(0,1)]
+        raw=b"".join(struct.pack("<hh",*pair) for pair in pairs)
+        for width in (1,127,128,129,256,512,1024):
+            blocks=[pairs[i:i+width] for i in range(0,len(pairs),width)]
+            ratios=[Fraction(sum((l+r)**2 for l,r in b),2*sum(l*l+r*r for l,r in b))
+                    if any(l or r for l,r in b) else None for b in blocks]
+            for threshold in (Fraction(0),Fraction(1,4),Fraction(1),0.25):
+                got=assess(raw,width,threshold)
+                valid=[r for r in ratios if r is not None]
+                low=[i for i,r in enumerate(ratios) if r is not None and r<threshold]
+                self.assertEqual(got["silent_blocks"],ratios.count(None))
+                self.assertEqual(got["blocks"],len(blocks))
+                self.assertEqual(got["blocks_below"],len(low))
+                self.assertEqual(got["first_below_start_frame"],low[0]*width if low else None)
+                self.assertEqual(got["minimum_non_silent_block_ratio"],str(min(valid)))
+                self.assertEqual(got["left_sample_square_sum"],sum(l*l for l,r in pairs))
+                self.assertEqual(got["right_sample_square_sum"],sum(r*r for l,r in pairs))
     @unittest.skipUnless(shutil.which("ffmpeg"),"requires FFmpeg")
     def test_real_mono_conversion(self):
         with TemporaryDirectory() as t:
