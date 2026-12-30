@@ -21,6 +21,31 @@ def resample(raw, source_rate, target_rate):
     return result.stdout
 
 
+def _difference_statistics(whole, joined, cut_rows):
+    """Exact ordinal comparison; ignore byte-identical fixed-size blocks."""
+    if len(whole)!=len(joined):
+        return None,None,None
+    difference_count=max_abs_delta=0
+    aligned_cuts=bool(cut_rows) and all(row["cut_delta_samples"]=="0" for row in cut_rows)
+    cuts=[row["observed_join_cut"] for row in cut_rows]
+    outside_seams=0 if aligned_cuts else None
+    for offset in range(0,len(whole),8192):
+        a,b=whole[offset:offset+8192],joined[offset:offset+8192]
+        if a==b:
+            continue
+        pairs=zip(struct.iter_unpack("<h",a),struct.iter_unpack("<h",b))
+        for index,(a,b) in enumerate(pairs,offset//2):
+            delta=abs(a[0]-b[0])
+            if not delta:continue
+            difference_count+=1
+            max_abs_delta=max(max_abs_delta,delta)
+            if aligned_cuts:
+                k=bisect_left(cuts,index)
+                neighbours=cuts[max(0,k-1):k+1]
+                outside_seams+=int(min(abs(index-n) for n in neighbours)>64)
+    return difference_count,max_abs_delta,outside_seams
+
+
 def compare(raw, source_rate, target_rate, chunk_samples):
     if (type(source_rate) is not int or type(target_rate) is not int
         or not 8000 <= source_rate <= 192000 or not 8000 <= target_rate <= 192000
@@ -46,25 +71,7 @@ def compare(raw, source_rate, target_rate, chunk_samples):
                              "observed_join_cut":cumulative,
                              "cut_delta_samples":str(cumulative-ideal)})
     joined=b"".join(parts)
-    difference_count=None
-    max_abs_delta=None
-    outside_seams=None
-    if len(whole)==len(joined):
-        pairs=zip(struct.iter_unpack("<h",whole),struct.iter_unpack("<h",joined))
-        difference_count=0
-        max_abs_delta=0
-        aligned_cuts=bool(cut_rows) and all(row["cut_delta_samples"]=="0" for row in cut_rows)
-        cuts=[row["observed_join_cut"] for row in cut_rows]
-        if aligned_cuts:
-            outside_seams=0
-        for index,(a,b) in enumerate(pairs):
-            delta=abs(a[0]-b[0])
-            difference_count+=int(delta!=0)
-            max_abs_delta=max(max_abs_delta,delta)
-            if delta and aligned_cuts:
-                k=bisect_left(cuts,index)
-                neighbours=cuts[max(0,k-1):k+1]
-                outside_seams+=int(min(abs(index-n) for n in neighbours)>64)
+    difference_count,max_abs_delta,outside_seams=_difference_statistics(whole,joined,cut_rows)
     return {"source_rate":source_rate,"target_rate":target_rate,
             "source_samples":count,"chunk_count":nchunks,
             "whole_samples":len(whole)//2,"joined_samples":len(joined)//2,

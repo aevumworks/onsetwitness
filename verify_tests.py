@@ -6,6 +6,7 @@ import subprocess
 import unittest
 
 CORE = (
+    "test_chunk_resample_review.ChunkResampleTests.test_block_skip_matches_direct_pcm_reference",
     "test_onset.PowerTests.test_exhaustive_start_ranges",
     "test_onset.PowerTests.test_stream_api_retains_exact_fraction_and_order",
     "test_silence_interval_receipt.SilenceIntervalTests.test_exhaustive_clock_and_roster",
@@ -37,6 +38,8 @@ CORE = (
     "test_browser_voice_oracle.BrowserVoiceOracleTests.test_frame_coverage_not_just_count",
 )
 NATIVE = (
+    "test_chunk_resample_review.ChunkResampleTests.test_native_equal_length_reset_and_fractional_cut_drift",
+    "test_chunk_resample_review.ChunkResampleTests.test_cli_wav_unchanged_and_exit",
     "test_silence_interval_receipt.SilenceIntervalTests.test_native_frame_packet_controls",
     "test_mp3_join_receipt.MP3JoinTests.test_actual_concat_preserves_packet_roster_but_extends_pcm",
     "test_mp3_join_to_wav.MP3PCMTests.test_native_independent_decode_reconstructs_exact_timeline",
