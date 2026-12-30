@@ -1,0 +1,76 @@
+{
+  "cases": [
+    {
+      "delivered_origin": null,
+      "matched": false,
+      "origin": 0,
+      "pcm_equal_independent": true,
+      "rate": 48000,
+      "route": "default"
+    },
+    {
+      "delivered_origin": 0,
+      "matched": true,
+      "origin": 0,
+      "pcm_equal_independent": true,
+      "rate": 48000,
+      "route": "preserve"
+    },
+    {
+      "delivered_origin": 1,
+      "matched": false,
+      "origin": 0,
+      "pcm_equal_independent": true,
+      "rate": 48000,
+      "route": "shift"
+    },
+    {
+      "delivered_origin": null,
+      "matched": false,
+      "origin": 1234567,
+      "pcm_equal_independent": true,
+      "rate": 48000,
+      "route": "default"
+    },
+    {
+      "delivered_origin": 1234567,
+      "matched": true,
+      "origin": 1234567,
+      "pcm_equal_independent": true,
+      "rate": 48000,
+      "route": "preserve"
+    },
+    {
+      "delivered_origin": 1234568,
+      "matched": false,
+      "origin": 1234567,
+      "pcm_equal_independent": true,
+      "rate": 48000,
+      "route": "shift"
+    },
+    {
+      "delivered_origin": null,
+      "matched": false,
+      "origin": 4294967305,
+      "pcm_equal_independent": true,
+      "rate": 96000,
+      "route": "default"
+    },
+    {
+      "delivered_origin": 4294967305,
+      "matched": true,
+      "origin": 4294967305,
+      "pcm_equal_independent": true,
+      "rate": 96000,
+      "route": "preserve"
+    },
+    {
+      "delivered_origin": 4294967306,
+      "matched": false,
+      "origin": 4294967305,
+      "pcm_equal_independent": true,
+      "rate": 96000,
+      "route": "shift"
+    }
+  ]
+}

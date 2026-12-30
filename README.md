@@ -1283,3 +1283,12 @@ it rejected the observed Chrome 159 case.
 ### Silence interval delivery
 
 [Native silence interval review](SILENCE-INTERVAL-REVIEW.md): unchanged synthetic PCM, 12 native packetization trials; frame metadata preserves only 3 of 12 independently approved interval rosters.
+
+## Broadcast Wave delivery can lose the first-sample origin
+
+Nine actual FFmpeg stream copies at 48/96 kHz preserve decoded PCM exactly,
+but three default copies omit BEXT and three explicit changes move the
+origin by one sample. Three copies with BEXT enabled preserve the exact
+64-bit origin, including a nonzero high word. See the [read-only BWF
+receipt and replay](BWF-ORIGIN-RECEIPT.md). No music or recording is used;
+fixtures are short synthetic PCM ramps.
