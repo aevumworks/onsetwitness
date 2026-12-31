@@ -12,6 +12,8 @@ the exact minimum and maximum normalized mean-square energy, witnesses
 for both, and whether the conclusion changes within that range. It does
 not guess the note onset.
 
+[Selected-agent streaming marker receipt](VOICE-STREAM-MARKER-RECEIPT.md): distinguish early answer audio from progress, wrong-agent playback and post-cancel output in 12 real synthetic WAV controls.
+
 ## Run an offline example
 
 From this checkout with Python 3.10+ (no packages or downloads):
