@@ -1294,3 +1294,11 @@ origin by one sample. Three copies with BEXT enabled preserve the exact
 64-bit origin, including a nonzero high word. See the [read-only BWF
 receipt and replay](BWF-ORIGIN-RECEIPT.md). No music or recording is used;
 fixtures are short synthetic PCM ramps.
+
+### Locate selected-answer delay
+
+[Voice stage receipt](VOICE-STAGE-RECEIPT.md) separates producer,
+handoff, synthesis and rendering timestamps on an independently
+established clock, excluding progress and other agents from the
+selected answer. No dependencies; use alongside the audio marker
+receipt, not as a substitute for actual audio capture.

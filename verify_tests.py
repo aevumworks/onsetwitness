@@ -6,6 +6,8 @@ import subprocess
 import unittest
 
 CORE = (
+    "test_voice_stage_receipt.StageTests.test_exhaustive_boundary_attribution",
+    "test_voice_stage_receipt.StageTests.test_progress_and_other_task_do_not_credit_answer",
     "test_rendered_voice_marker_evidence.RenderedEvidenceTests.test_recorded_native_marker_clock_and_ownership",
     "test_voice_stream_marker_receipt.Tests.test_progress_is_not_answer",
     "test_voice_stream_marker_receipt.Tests.test_wrong_owner_and_post_cancel_separate",
