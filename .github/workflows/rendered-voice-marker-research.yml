@@ -1,0 +1,23 @@
+name: Experimental native rendered voice markers
+on:
+  push:
+    branches: ['research/voice-rendered-markers']
+    paths: ['.github/workflows/rendered-voice-marker-research.yml','replay_rendered_voice_markers.py']
+permissions:
+  contents: read
+jobs:
+  offline-render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.62.0
+      - name: Render diagnostic waveform with offline audio context
+        run: |
+          python -B replay_rendered_voice_markers.py --chrome "$(command -v google-chrome)" > rendered-voice-markers.json
+          cat rendered-voice-markers.json
