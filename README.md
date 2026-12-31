@@ -14,6 +14,8 @@ not guess the note onset.
 
 [Selected-agent streaming marker receipt](VOICE-STREAM-MARKER-RECEIPT.md): distinguish early answer audio from progress, wrong-agent playback and post-cancel output in 12 real synthetic WAV controls and [six actual native offline render scenarios](VOICE-STREAM-MARKER-RECEIPT.md#native-chromium-offline-renderer-witness).
 
+[Selected media audio track receipt](AUDIO-TRACK-RECEIPT.md): equal decoded duration can hide the wrong audio track. Explicitly pin the selected stream before audio analysis.
+
 ## Run an offline example
 
 From this checkout with Python 3.10+ (no packages or downloads):

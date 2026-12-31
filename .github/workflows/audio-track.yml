@@ -1,0 +1,24 @@
+name: Native selected media audio track receipt
+on:
+  push:
+    paths: ['audio_track*.py','test_audio_track_receipt.py','observed-audio-track.json','AUDIO-TRACK-RECEIPT.md','.github/workflows/audio-track.yml']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -S -B -m unittest test_audio_track_receipt
+      - run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg)
+      - run: |
+          ffmpeg -version | head -1
+          python -B audio_track_native.py > actual.json
+          python -c "import json; r=json.load(open('actual.json'));assert r['cases']==18 and r['automatic_mismatches']==9 and r['controls_passed']==18 and r['all_frame_counts_match']"

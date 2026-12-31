@@ -1,0 +1,243 @@
+{
+  "all_frame_counts_match": true,
+  "automatic_mismatches": 9,
+  "cases": 18,
+  "controls_passed": 18,
+  "rows": [
+    {
+      "approved": 0,
+      "audio_ordinal": 0,
+      "default": -1,
+      "frames_match": true,
+      "layout": [
+        1,
+        1
+      ],
+      "matched": true,
+      "pcm_matches": true,
+      "sample_rate_matches": true
+    },
+    {
+      "approved": 1,
+      "audio_ordinal": 1,
+      "default": -1,
+      "frames_match": true,
+      "layout": [
+        1,
+        1
+      ],
+      "matched": false,
+      "pcm_matches": false,
+      "sample_rate_matches": true
+    },
+    {
+      "approved": 0,
+      "audio_ordinal": 0,
+      "default": 0,
+      "frames_match": true,
+      "layout": [
+        1,
+        1
+      ],
+      "matched": true,
+      "pcm_matches": true,
+      "sample_rate_matches": true
+    },
+    {
+      "approved": 1,
+      "audio_ordinal": 1,
+      "default": 0,
+      "frames_match": true,
+      "layout": [
+        1,
+        1
+      ],
+      "matched": false,
+      "pcm_matches": false,
+      "sample_rate_matches": true
+    },
+    {
+      "approved": 0,
+      "audio_ordinal": 0,
+      "default": 1,
+      "frames_match": true,
+      "layout": [
+        1,
+        1
+      ],
+      "matched": false,
+      "pcm_matches": false,
+      "sample_rate_matches": true
+    },
+    {
+      "approved": 1,
+      "audio_ordinal": 1,
+      "default": 1,
+      "frames_match": true,
+      "layout": [
+        1,
+        1
+      ],
+      "matched": true,
+      "pcm_matches": true,
+      "sample_rate_matches": true
+    },
+    {
+      "approved": 0,
+      "audio_ordinal": 0,
+      "default": -1,
+      "frames_match": true,
+      "layout": [
+        1,
+        2
+      ],
+      "matched": true,
+      "pcm_matches": true,
+      "sample_rate_matches": true
+    },
+    {
+      "approved": 1,
+      "audio_ordinal": 1,
+      "default": -1,
+      "frames_match": true,
+      "layout": [
+        1,
+        2
+      ],
+      "matched": false,
+      "pcm_matches": false,
+      "sample_rate_matches": true
+    },
+    {
+      "approved": 0,
+      "audio_ordinal": 0,
+      "default": 0,
+      "frames_match": true,
+      "layout": [
+        1,
+        2
+      ],
+      "matched": true,
+      "pcm_matches": true,
+      "sample_rate_matches": true
+    },
+    {
+      "approved": 1,
+      "audio_ordinal": 1,
+      "default": 0,
+      "frames_match": true,
+      "layout": [
+        1,
+        2
+      ],
+      "matched": false,
+      "pcm_matches": false,
+      "sample_rate_matches": true
+    },
+    {
+      "approved": 0,
+      "audio_ordinal": 0,
+      "default": 1,
+      "frames_match": true,
+      "layout": [
+        1,
+        2
+      ],
+      "matched": false,
+      "pcm_matches": false,
+      "sample_rate_matches": true
+    },
+    {
+      "approved": 1,
+      "audio_ordinal": 1,
+      "default": 1,
+      "frames_match": true,
+      "layout": [
+        1,
+        2
+      ],
+      "matched": true,
+      "pcm_matches": true,
+      "sample_rate_matches": true
+    },
+    {
+      "approved": 0,
+      "audio_ordinal": 0,
+      "default": -1,
+      "frames_match": true,
+      "layout": [
+        2,
+        1
+      ],
+      "matched": true,
+      "pcm_matches": true,
+      "sample_rate_matches": true
+    },
+    {
+      "approved": 1,
+      "audio_ordinal": 1,
+      "default": -1,
+      "frames_match": true,
+      "layout": [
+        2,
+        1
+      ],
+      "matched": false,
+      "pcm_matches": false,
+      "sample_rate_matches": true
+    },
+    {
+      "approved": 0,
+      "audio_ordinal": 0,
+      "default": 0,
+      "frames_match": true,
+      "layout": [
+        2,
+        1
+      ],
+      "matched": true,
+      "pcm_matches": true,
+      "sample_rate_matches": true
+    },
+    {
+      "approved": 1,
+      "audio_ordinal": 1,
+      "default": 0,
+      "frames_match": true,
+      "layout": [
+        2,
+        1
+      ],
+      "matched": false,
+      "pcm_matches": false,
+      "sample_rate_matches": true
+    },
+    {
+      "approved": 0,
+      "audio_ordinal": 0,
+      "default": 1,
+      "frames_match": true,
+      "layout": [
+        2,
+        1
+      ],
+      "matched": false,
+      "pcm_matches": false,
+      "sample_rate_matches": true
+    },
+    {
+      "approved": 1,
+      "audio_ordinal": 1,
+      "default": 1,
+      "frames_match": true,
+      "layout": [
+        2,
+        1
+      ],
+      "matched": true,
+      "pcm_matches": true,
+      "sample_rate_matches": true
+    }
+  ],
+  "rows_sha256": "1c06f9c410afb4971ea69b1b379bdc8c8fe2a6ec4fa5d8ffafec5ba0820d3e98"
+}
