@@ -1,0 +1,218 @@
+{
+  "actual_offline_renderer": true,
+  "cases": [
+    {
+      "case": "early",
+      "exit": 0,
+      "report": {
+        "after_cancel": [],
+        "classification": "before_final",
+        "duplicates": [],
+        "events": [
+          {
+            "end": 128,
+            "id": "progress",
+            "kind": "progress",
+            "owner": "A",
+            "start": 0
+          },
+          {
+            "end": 256,
+            "id": "a_head",
+            "kind": "answer",
+            "owner": "A",
+            "start": 128
+          },
+          {
+            "end": 896,
+            "id": "a_tail",
+            "kind": "answer",
+            "owner": "A",
+            "start": 768
+          }
+        ],
+        "first_answer_frame": 128,
+        "hardware_audio_measured": false,
+        "matched": true,
+        "missing_required": [],
+        "required_order_matches": true,
+        "terminal_frame": 512,
+        "unknown_nonzero_frames": 0,
+        "wrong_owner": []
+      }
+    },
+    {
+      "case": "final_only",
+      "exit": 1,
+      "report": {
+        "after_cancel": [],
+        "classification": "final_or_late_only",
+        "duplicates": [],
+        "events": [
+          {
+            "end": 128,
+            "id": "progress",
+            "kind": "progress",
+            "owner": "A",
+            "start": 0
+          },
+          {
+            "end": 896,
+            "id": "a_head",
+            "kind": "answer",
+            "owner": "A",
+            "start": 768
+          },
+          {
+            "end": 1024,
+            "id": "a_tail",
+            "kind": "answer",
+            "owner": "A",
+            "start": 896
+          }
+        ],
+        "first_answer_frame": 768,
+        "hardware_audio_measured": false,
+        "matched": false,
+        "missing_required": [],
+        "required_order_matches": true,
+        "terminal_frame": 512,
+        "unknown_nonzero_frames": 0,
+        "wrong_owner": []
+      }
+    },
+    {
+      "case": "progress_only",
+      "exit": 1,
+      "report": {
+        "after_cancel": [],
+        "classification": "no_answer_audio",
+        "duplicates": [],
+        "events": [
+          {
+            "end": 128,
+            "id": "progress",
+            "kind": "progress",
+            "owner": "A",
+            "start": 0
+          }
+        ],
+        "first_answer_frame": null,
+        "hardware_audio_measured": false,
+        "matched": false,
+        "missing_required": [
+          "a_head",
+          "a_tail"
+        ],
+        "required_order_matches": false,
+        "terminal_frame": 512,
+        "unknown_nonzero_frames": 0,
+        "wrong_owner": []
+      }
+    },
+    {
+      "case": "cancel_clean",
+      "exit": 0,
+      "report": {
+        "after_cancel": [],
+        "classification": "before_cancel",
+        "duplicates": [],
+        "events": [
+          {
+            "end": 128,
+            "id": "a_head",
+            "kind": "answer",
+            "owner": "A",
+            "start": 0
+          }
+        ],
+        "first_answer_frame": 0,
+        "hardware_audio_measured": false,
+        "matched": true,
+        "missing_required": [],
+        "required_order_matches": true,
+        "terminal_frame": 128,
+        "unknown_nonzero_frames": 0,
+        "wrong_owner": []
+      }
+    },
+    {
+      "case": "cancel_naive",
+      "exit": 1,
+      "report": {
+        "after_cancel": [
+          "a_tail"
+        ],
+        "classification": "before_cancel",
+        "duplicates": [],
+        "events": [
+          {
+            "end": 128,
+            "id": "a_head",
+            "kind": "answer",
+            "owner": "A",
+            "start": 0
+          },
+          {
+            "end": 256,
+            "id": "a_tail",
+            "kind": "answer",
+            "owner": "A",
+            "start": 128
+          }
+        ],
+        "first_answer_frame": 0,
+        "hardware_audio_measured": false,
+        "matched": false,
+        "missing_required": [],
+        "required_order_matches": true,
+        "terminal_frame": 128,
+        "unknown_nonzero_frames": 0,
+        "wrong_owner": []
+      }
+    },
+    {
+      "case": "wrong_owner_mix",
+      "exit": 1,
+      "report": {
+        "after_cancel": [],
+        "classification": "before_final",
+        "duplicates": [],
+        "events": [
+          {
+            "end": 128,
+            "id": "a_head",
+            "kind": "answer",
+            "owner": "A",
+            "start": 0
+          },
+          {
+            "end": 256,
+            "id": "a_tail",
+            "kind": "answer",
+            "owner": "A",
+            "start": 128
+          },
+          {
+            "end": 512,
+            "id": "b_head",
+            "kind": "answer",
+            "owner": "B",
+            "start": 384
+          }
+        ],
+        "first_answer_frame": 0,
+        "hardware_audio_measured": false,
+        "matched": false,
+        "missing_required": [],
+        "required_order_matches": true,
+        "terminal_frame": 512,
+        "unknown_nonzero_frames": 0,
+        "wrong_owner": [
+          "b_head"
+        ]
+      }
+    }
+  ],
+  "hardware_audio": false
+}

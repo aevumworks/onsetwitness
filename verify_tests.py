@@ -6,6 +6,7 @@ import subprocess
 import unittest
 
 CORE = (
+    "test_rendered_voice_marker_evidence.RenderedEvidenceTests.test_recorded_native_marker_clock_and_ownership",
     "test_voice_stream_marker_receipt.Tests.test_progress_is_not_answer",
     "test_voice_stream_marker_receipt.Tests.test_wrong_owner_and_post_cancel_separate",
     "test_rational_frame_clock.ClockTests.test_bounded_discrepancy_evidence_preserves_count_and_order",
