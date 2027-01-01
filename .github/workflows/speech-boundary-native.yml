@@ -1,0 +1,26 @@
+name: Native multilingual speech boundary review
+on:
+  push:
+    paths: ['speech_boundary*.py','test_speech_boundary_receipt.py','speech-boundary*.json','SPEECH-BOUNDARY-RECEIPT.md','.github/workflows/speech-boundary-native.yml']
+  pull_request:
+    paths: ['speech_boundary*.py','test_speech_boundary_receipt.py','speech-boundary*.json','SPEECH-BOUNDARY-RECEIPT.md','.github/workflows/speech-boundary-native.yml']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install openai-agents==0.30.0 openai==3.77.0 numpy==2.3.5
+      - run: python -B speech_boundary_native.py > actual.json && cmp actual.json speech-boundary-observed.json
+      - run: |
+          curl -fsSL --max-time 30 https://raw.githubusercontent.com/openai/openai-agents-python/1f447a8bb80038fcd9e7db494eb5b86b84a4d34b/src/agents/voice/utils.py -o upstream-utils.py
+          python -S -B speech_boundary_native.py --source upstream-utils.py > main.json
+          cmp main.json speech-boundary-main-observed.json
+      - run: python -S -B -m unittest test_speech_boundary_receipt
