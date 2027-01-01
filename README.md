@@ -14,6 +14,8 @@ not guess the note onset.
 
 [Selected-agent streaming marker receipt](VOICE-STREAM-MARKER-RECEIPT.md): distinguish early answer audio from progress, wrong-agent playback and post-cancel output in 12 real synthetic WAV controls and [six actual native offline render scenarios](VOICE-STREAM-MARKER-RECEIPT.md#native-chromium-offline-renderer-witness).
 
+[Named multi-agent voice-stage receipt](VOICE-STAGE-RECEIPT.md#review-multiple-independently-selected-answers): one recorder pass for several approved answer identities, separating finalization, progress, synthesis and render evidence.
+
 [Selected media audio track receipt](AUDIO-TRACK-RECEIPT.md): equal decoded duration can hide the wrong audio track. Explicitly pin the selected stream before audio analysis.
 
 [Bounded onset WAV audit](BOUNDED-WAV-AUDIT.md): short intervals in long recordings no longer require whole-input PCM allocation.

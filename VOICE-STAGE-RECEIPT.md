@@ -63,3 +63,64 @@ re-announce the report. Both experiments executed the public TypeScript
 methods locally, offline; they did not execute a Linger voice session,
 a provider, or measure real audio. The timing numbers in the example
 above are illustrative, **not measured Linger stage delays**.
+
+## Review multiple independently selected answers
+
+For a turn where several agents or answer clauses are in the same
+instrumented clock domain and share one finalization, use an approved
+roster of exact owner/answer-ID pairs instead of repeatedly scanning the
+recorder export:
+
+```json
+{"clock_id":"fixture","answers":[
+  {"owner":"A","answer_id":"first-clause"},
+  {"owner":"B","answer_id":"first-clause"}
+]}
+```
+
+The trace has the same `clock_id`, single `final_ns` and event schema
+as before. An answer ID may repeat across different owners, but the
+same pair cannot repeat in the plan. Up to 4,096 selections are
+supported. The receipt retains one complete original-format report per
+pair in plan order and a count of each verdict:
+
+```sh
+python -S -B voice_stage_receipt.py plan.json trace.json --batch --require-plan-sha256 APPROVED_PLAN_SHA256
+```
+
+The batch verdict is unavailable if any required answer lacks evidence;
+otherwise final-or-later if any selected answer is final-or-later;
+otherwise early-answer. The existing exit codes and individual timing
+reports are unchanged. Other answer events and progress never credit the
+selected answer. A progress event reusing a selected answer pair is
+invalid, even if another independent answer would pass. The trace is
+validated once in original recorder order rather than sorted to make
+a contradictory history appear valid.
+
+This is not a clock-alignment tool and does not infer finalization for
+different turns. Pass separate traces for independently finalized turns
+or conversations; it does not prove that the recorder actually observed
+audio. The batch implementation keeps only selected stage data and each
+selected owner's earliest progress/count while walking the same event
+list, with no repeated full-trace scan.
+
+Run the synthetic repeat against the previously trusted single-answer
+implementation at `b574986ad8c9175df768184ab2056d5d4c8aa1f0`:
+
+```sh
+python -S -B benchmark_voice_stage_batch.py /path/to/baseline/voice_stage_receipt.py
+```
+
+The benchmark compares every individual receipt's complete serialized
+bytes against the old single-answer implementation, including mixed
+owners and missing stages. No live Linger session, external service or
+audio file is involved.
+
+A local CPython 3.12.16 test used 50,497 invented recorder events and
+128 selected answer pairs. Median of three alternating runs:
+128 prior single-answer scans took 15.123 seconds, shared scan
+0.1413 seconds (about 107×). Complete individual reports agreed,
+SHA-256 `3d2a0f86691d8ed717502a2799bb041d7a0383ea8758e1a72f49f5aa2cd5e419`.
+Forty smaller randomized rosters also matched the prior single-answer
+implementation. This measures offline receipt computation, not voice
+response latency or model throughput.

@@ -64,3 +64,62 @@ class StageTests(unittest.TestCase):
                     self.assertEqual(r.returncode,expected,r.stderr)
                     self.assertEqual(t.read_bytes(),before)
                 self.assertEqual(hashlib.sha256(p.read_bytes()).hexdigest(),pin)
+
+    def test_batch_matches_independent_single_reports_and_named_owners(self):
+        from voice_stage_receipt import review_batch
+        import random
+        rng=random.Random(8391)
+        identities=[("A","part1"),("B","part1"),("A","part2")]
+        plan={"clock_id":PLAN["clock_id"],"answers":[{"owner":a,"answer_id":b} for a,b in identities]}
+        for trial in range(128):
+            events=[event("rendered",0,"A","progress",kind="progress"),
+                    event("rendered",1,"B","progress",kind="progress"),
+                    event("rendered",2,"C","part1")]
+            # Missing independently chosen stages and exact boundary ties.
+            for owner,ident in identities:
+                times=sorted(rng.randrange(0,81,10) for _ in STAGES)
+                events.extend(event(s,t,owner,ident) for s,t in zip(STAGES,times) if rng.randrange(5))
+            t=trace(events)
+            actual=review_batch(plan,t)
+            expected=[review({"owner":a,"answer_id":b,"clock_id":PLAN["clock_id"]},t)
+                      for a,b in identities]
+            self.assertEqual([r["receipt"] for r in actual["answers"]],expected)
+            for key in ("early_answer","final_or_later","unavailable"):
+                self.assertEqual(actual["counts"][key],sum(r["verdict"]==key for r in expected))
+            self.assertEqual(actual["verdict"],"unavailable" if actual["counts"]["unavailable"]
+                             else "final_or_later" if actual["counts"]["final_or_later"] else "early_answer")
+
+    def test_batch_incomplete_late_and_progress_are_distinct(self):
+        from voice_stage_receipt import review_batch
+        plans={"clock_id":PLAN["clock_id"],"answers":[{"owner":"A","answer_id":"part1"},{"owner":"B","answer_id":"part1"}]}
+        events=[event(s,i*10,"A") for i,s in enumerate(STAGES)]
+        events.extend(event(s,10+i*10,"B") for i,s in enumerate(STAGES))
+        events.extend([event("rendered",1,"A","other",kind="progress"),
+                       event("rendered",2,"B","progress",kind="progress")])
+        both=review_batch(plans,trace(events))
+        self.assertEqual(both["verdict"],"final_or_later")
+        self.assertEqual([e["receipt"]["verdict"] for e in both["answers"]],["early_answer","final_or_later"])
+        self.assertEqual(both["answers"][0]["receipt"]["other_events"],5)
+        incomplete=review_batch(plans,trace([e for e in events if not (e["owner"]=="B" and e["stage"]=="handed_off")]))
+        self.assertEqual(incomplete["verdict"],"unavailable")
+        self.assertEqual(incomplete["answers"][1]["receipt"]["missing"],["handed_off"])
+        for p,t in [
+            ({**plans,"answers":plans["answers"]*2},trace(events)),
+            (plans,trace(events+[event("rendered",50,"B")])),
+            (plans,trace(events+[event("rendered",50,"B","part1",kind="progress")])),
+            (plans,{**trace(events),"clock_id":"unmapped"})]:
+            with self.assertRaises(ValueError):review_batch(p,t)
+
+    def test_batch_cli_pin_and_exit_codes(self):
+        with tempfile.TemporaryDirectory() as d:
+            p,t=Path(d)/"p.json",Path(d)/"t.json"
+            plan={"clock_id":PLAN["clock_id"],"answers":[{"owner":"A","answer_id":"part1"},{"owner":"B","answer_id":"part1"}]}
+            raw=json.dumps(plan).encode();p.write_bytes(raw)
+            cmd=[sys.executable,"-S","-B",str(Path(__file__).with_name("voice_stage_receipt.py")),
+                 str(p),str(t),"--batch","--require-plan-sha256",hashlib.sha256(raw).hexdigest()]
+            a=[event(s,i+1,"A") for i,s in enumerate(STAGES)]
+            for times,code in (([1,2,3,4],0),([1,2,3,40],1),([1,2,3],2)):
+                t.write_text(json.dumps(trace(a+[event(s,i,"B") for s,i in zip(STAGES,times)])))
+                before=t.read_bytes();r=subprocess.run(cmd,capture_output=True)
+                self.assertEqual(r.returncode,code,r.stderr);self.assertEqual(t.read_bytes(),before)
+                self.assertEqual(p.read_bytes(),raw)
