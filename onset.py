@@ -22,6 +22,7 @@ def check_riff(stream):
         raise ValueError("RIFF declared extent differs from file length")
     seen = set()
     count = 0
+    data_frames = None
     while stream.tell() < end:
         count += 1
         if count > 10000 or end - stream.tell() < 8:
@@ -52,10 +53,13 @@ def check_riff(stream):
 
             elif b"fmt " not in seen or size % 2 or not 0 < size <= 2 * MAX_FRAMES:
                 raise ValueError("invalid or unsupported PCM16 data chunk extent")
+            else:
+                data_frames = size // 2
         stream.seek(next_chunk)
     if seen != {b"fmt ", b"data"}:
         raise ValueError("expected exactly one fmt and one data chunk")
     stream.seek(0)
+    return data_frames
 
 
 def read_wav(path):
@@ -144,6 +148,40 @@ def compare(a,b,window,a_min,a_max,b_min,b_max,model):
     return dict(model=model,min_b_minus_a=low[0],max_b_minus_a=high[0],
                 min_starts=[low[1],low[2]],max_starts=[high[1],high[2]])
 
+def audit_wav(path,window,start_min,start_max,threshold):
+    """Audit only the selected sample extent, retaining absolute witnesses."""
+    if (any(type(n) is not int for n in (window,start_min,start_max)) or
+            window<=0 or start_min<0 or start_max<start_min):
+        raise ValueError("all starts must support the entire nonempty window")
+    try:
+        with open(path,"rb") as source:
+            before=os.fstat(source.fileno())
+            declared=check_riff(source)
+            with wave.open(source,"rb") as f:
+                if f.getnchannels()!=1 or f.getsampwidth()!=2 or f.getcomptype()!="NONE":
+                    raise ValueError("expected mono, uncompressed 16-bit PCM WAV")
+                frames,rate=f.getnframes(),f.getframerate()
+                if not 0<frames<=MAX_FRAMES or rate<=0 or frames!=declared:
+                    raise ValueError("unsupported WAV duration, rate or data extent")
+                if start_max+window>frames:
+                    raise ValueError("all starts must support the entire nonempty window")
+                count=start_max-start_min+window
+                f.setpos(start_min)
+                raw=f.readframes(count)
+                if len(raw)!=2*count:
+                    raise ValueError("truncated or inconsistent PCM data")
+            after=os.fstat(source.fileno())
+            if (before.st_size,before.st_mtime_ns,before.st_ctime_ns)!=(after.st_size,after.st_mtime_ns,after.st_ctime_ns):
+                raise ValueError("WAV changed during audit")
+    except (wave.Error,EOFError,struct.error) as e:
+        raise ValueError("invalid or unsupported WAV") from e
+    samples=[i for (i,) in struct.iter_unpack("<h",raw)]
+    result=audit(samples,window,0,start_max-start_min,threshold)
+    result["min_start"]+=start_min
+    result["max_start"]+=start_min
+    return rate,result
+
+
 def dbfs(power):
     """Finite display approximation; zero power has no finite dBFS."""
     return None if power==0 else round(10*log10(float(power)),6)
@@ -157,8 +195,7 @@ def main():
     p.add_argument("--threshold-power",required=True)
     args=p.parse_args()
     try:
-        rate,samples=read_wav(args.wav)
-        result=audit(samples,args.window_samples,args.start_min,args.start_max,args.threshold_power)
+        rate,result=audit_wav(args.wav,args.window_samples,args.start_min,args.start_max,args.threshold_power)
     except (OSError,ValueError,ZeroDivisionError) as e:
         p.error(str(e))
     result.update(sample_rate=rate,window_samples=args.window_samples,

@@ -6,6 +6,9 @@ import subprocess
 import unittest
 
 CORE = (
+    "test_bounded_wav_audit.BoundedWavAuditTests.test_native_wav_extent_and_absolute_witnesses",
+    "test_bounded_wav_audit.BoundedWavAuditTests.test_ties_and_invalid_extent",
+    "test_bounded_wav_audit.BoundedWavAuditTests.test_cli_absolute_witness_and_read_only",
     "test_voice_stage_receipt.StageTests.test_exhaustive_boundary_attribution",
     "test_voice_stage_receipt.StageTests.test_progress_and_other_task_do_not_credit_answer",
     "test_rendered_voice_marker_evidence.RenderedEvidenceTests.test_recorded_native_marker_clock_and_ownership",

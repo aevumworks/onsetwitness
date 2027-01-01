@@ -16,6 +16,7 @@ not guess the note onset.
 
 [Selected media audio track receipt](AUDIO-TRACK-RECEIPT.md): equal decoded duration can hide the wrong audio track. Explicitly pin the selected stream before audio analysis.
 
+[Bounded onset WAV audit](BOUNDED-WAV-AUDIT.md): short intervals in long recordings no longer require whole-input PCM allocation.
 ## Run an offline example
 
 From this checkout with Python 3.10+ (no packages or downloads):

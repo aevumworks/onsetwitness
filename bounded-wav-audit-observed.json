@@ -1,0 +1,23 @@
+{
+  "frames": 2000000,
+  "measurements": {
+    "selected_extent": {
+      "peak_traced_bytes": 41439,
+      "seconds": 0.000457
+    },
+    "whole_input": {
+      "peak_traced_bytes": 52617823,
+      "seconds": 0.422646
+    }
+  },
+  "report": {
+    "classification": "all_below",
+    "max_power": "880643/171798691840",
+    "max_start": 1000148,
+    "min_power": "2363089/515396075520",
+    "min_start": 1000277,
+    "starts": 241,
+    "threshold": "1/1000"
+  },
+  "selected_frames": 1200
+}
