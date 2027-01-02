@@ -65,3 +65,14 @@ six overwrite attempts refused. Reproduce:
 `python -S -B wave_stem_native.py /path/to/ffmpeg`.
 The bounded tool does not preserve every optional WAV metadata field,
 claim perceptual equivalence, perform mixing, or guarantee crash durability.
+
+### Download a no-install receiver trial
+
+[Download the fixed 5.1 stem-delivery kit](examples/stem-delivery-kit.zip)
+(26742 bytes, SHA-256 `aa77cb51f823c0f8e62af9df0e9accd8fe1acae1814f5df8faa192aec08faded`).
+Extract and follow README.md. Four actual deliveries distinguish correct
+stems, swapped front roles, missing LFE and altered manifest. Only one
+passes. The included Python receiver runs without FFmpeg or extra packages.
+The optional producer uses FFmpeg to regenerate a candidate, which the
+same offline receiver reviews. The builder creates a fresh trial and may
+produce different WAV metadata across FFmpeg versions.
