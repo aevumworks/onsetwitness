@@ -92,3 +92,34 @@ The core distinction is between accepting an audio packet and
 actually rendering it before the selected turn's terminal boundary.
 This proves the intended diagnostic scheduling behavior under
 controlled synthetic markers only, not production voice streaming.
+
+## Receiver queue: revalidate after an asynchronous wait
+
+The fragment gate can accept valid frame bytes before cancellation, yet
+a downstream consumer may already hold a reservation while it awaits.
+Simply clearing the queue does not recall a previously reserved packet.
+`PCMDeliveryQueue` is a local single-event-loop reference that accounts
+for pending **and reserved** frames, refuses excess capacity before
+advancing sequence/carry, and rechecks the exact reservation identity
+and generation immediately at commit. A new grant, including the same
+owner on a new turn, invalidates the old reservation. A natural producer
+finish allows queued frames to drain; cancel revokes pending and reserved
+frames. Already committed audio cannot be recalled.
+
+```sh
+python -S -B -m unittest test_pcm_delivery_queue
+python -S -B replay_pcm_delivery_queue.py
+```
+
+An actual asyncio consumer pauses after reserving a 32-frame answer tail.
+The test commits the earlier answer, cancels, starts the same owner with a
+new generation, then resumes the waiting consumer. The unchecked variant
+uses the saved 64-byte payload; the guarded consumer returns zero old tail
+bytes. Both resulting diagnostic buffers are written as actual PCM16 WAV
+files and independently reviewed against the exact cancellation marker plan:
+unchecked exits 1, guarded exits 0. The asynchronous events are controlled
+fixtures; audio was not physically played, and no Linger session, speech
+model, sound device or network was used. The tests also exercise 120 seeded
+fragment schedules, stereo/multichannel frames, backpressure and natural
+drain. This is not thread-safe, and a downstream asynchronous renderer must
+repeat the generation check at its own commit boundary.

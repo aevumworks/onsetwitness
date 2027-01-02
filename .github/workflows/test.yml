@@ -26,6 +26,10 @@ jobs:
         run: |
           python -S -B voice_stream_marker_trial.py > observed-stream-marker-run.json
           python -c "import json; assert json.load(open('observed-stream-marker-run.json',encoding='utf-8-sig')) == json.load(open('observed-voice-stream-markers.json'))"
+      - name: Verify async PCM delivery queue cancellation
+        run: |
+          python -S -B replay_pcm_delivery_queue.py > actual-pcm-queue.json
+          python -c "import json; assert json.load(open('actual-pcm-queue.json',encoding='utf-8-sig')) == json.load(open('observed-pcm-delivery-queue.json'))"
   native:
     runs-on: ubuntu-latest
     timeout-minutes: 8
