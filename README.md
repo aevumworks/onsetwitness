@@ -1311,3 +1311,5 @@ handoff, synthesis and rendering timestamps on an independently
 established clock, excluding progress and other agents from the
 selected answer. No dependencies; use alongside the audio marker
 receipt, not as a substitute for actual audio capture.
+
+- [Multichannel WAV role-to-samples receipt](WAVE-CHANNEL-ROSTER.md): exact per-speaker identity beyond sample bytes and unordered digests.

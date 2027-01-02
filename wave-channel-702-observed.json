@@ -1,0 +1,653 @@
+{
+  "ffmpeg": "7.0.2-static",
+  "cases": [
+    {
+      "layout": "quad",
+      "frames": 31,
+      "case": "correct",
+      "same_pcm_bytes": true,
+      "same_unordered_channel_hashes": true,
+      "receipt": {
+        "accepted": true,
+        "observed": {
+          "rate": 48000,
+          "frames": 31,
+          "roles": [
+            "FL",
+            "FR",
+            "BL",
+            "BR"
+          ],
+          "role_sha256": {
+            "FL": "2812dcfd05c01e578e792cb0083f1e87c88e69fa6ed72559be61f3525b47beee",
+            "FR": "6491c5f29f2aec667ddbe785efb8f7626dca3af62af3787d46d41c633c451c3f",
+            "BL": "d6b77f2c07cfcee3e5287aa707cfe71520188d288116839177f2a2ca2a0d3ec6",
+            "BR": "6c4fc82e922ca7e506f8ea72dc6f1c29b0065bdd61a182f99345f0aafec3ef56"
+          }
+        },
+        "missing": [],
+        "extra": [],
+        "changed": []
+      }
+    },
+    {
+      "layout": "quad",
+      "frames": 31,
+      "case": "relabeled",
+      "same_pcm_bytes": true,
+      "same_unordered_channel_hashes": true,
+      "receipt": {
+        "accepted": false,
+        "observed": {
+          "rate": 48000,
+          "frames": 31,
+          "roles": [
+            "FL",
+            "FR",
+            "SL",
+            "SR"
+          ],
+          "role_sha256": {
+            "FL": "2812dcfd05c01e578e792cb0083f1e87c88e69fa6ed72559be61f3525b47beee",
+            "FR": "6491c5f29f2aec667ddbe785efb8f7626dca3af62af3787d46d41c633c451c3f",
+            "SL": "d6b77f2c07cfcee3e5287aa707cfe71520188d288116839177f2a2ca2a0d3ec6",
+            "SR": "6c4fc82e922ca7e506f8ea72dc6f1c29b0065bdd61a182f99345f0aafec3ef56"
+          }
+        },
+        "missing": [
+          "BL",
+          "BR"
+        ],
+        "extra": [
+          "SL",
+          "SR"
+        ],
+        "changed": []
+      }
+    },
+    {
+      "layout": "quad",
+      "frames": 31,
+      "case": "swapped",
+      "same_pcm_bytes": false,
+      "same_unordered_channel_hashes": true,
+      "receipt": {
+        "accepted": false,
+        "observed": {
+          "rate": 48000,
+          "frames": 31,
+          "roles": [
+            "FL",
+            "FR",
+            "BL",
+            "BR"
+          ],
+          "role_sha256": {
+            "FL": "6491c5f29f2aec667ddbe785efb8f7626dca3af62af3787d46d41c633c451c3f",
+            "FR": "2812dcfd05c01e578e792cb0083f1e87c88e69fa6ed72559be61f3525b47beee",
+            "BL": "d6b77f2c07cfcee3e5287aa707cfe71520188d288116839177f2a2ca2a0d3ec6",
+            "BR": "6c4fc82e922ca7e506f8ea72dc6f1c29b0065bdd61a182f99345f0aafec3ef56"
+          }
+        },
+        "missing": [],
+        "extra": [],
+        "changed": [
+          "FL",
+          "FR"
+        ]
+      }
+    },
+    {
+      "layout": "quad",
+      "frames": 128,
+      "case": "correct",
+      "same_pcm_bytes": true,
+      "same_unordered_channel_hashes": true,
+      "receipt": {
+        "accepted": true,
+        "observed": {
+          "rate": 48000,
+          "frames": 128,
+          "roles": [
+            "FL",
+            "FR",
+            "BL",
+            "BR"
+          ],
+          "role_sha256": {
+            "FL": "418304ca6e4f7eba14b12f0566453155bb89810de01b327b446741574561f089",
+            "FR": "18e44d95d24096a2823166e8667b01690a6b73b4c58f6c335a8df13de27306be",
+            "BL": "7755f7f497fe85120892407113fc1c4e8d14e06495e3a74f7a7539ec4645e3d7",
+            "BR": "6ab3b6e438933b6963e9168529a3b9ede84e58bbe5ceb33a8753be3571f38c5d"
+          }
+        },
+        "missing": [],
+        "extra": [],
+        "changed": []
+      }
+    },
+    {
+      "layout": "quad",
+      "frames": 128,
+      "case": "relabeled",
+      "same_pcm_bytes": true,
+      "same_unordered_channel_hashes": true,
+      "receipt": {
+        "accepted": false,
+        "observed": {
+          "rate": 48000,
+          "frames": 128,
+          "roles": [
+            "FL",
+            "FR",
+            "SL",
+            "SR"
+          ],
+          "role_sha256": {
+            "FL": "418304ca6e4f7eba14b12f0566453155bb89810de01b327b446741574561f089",
+            "FR": "18e44d95d24096a2823166e8667b01690a6b73b4c58f6c335a8df13de27306be",
+            "SL": "7755f7f497fe85120892407113fc1c4e8d14e06495e3a74f7a7539ec4645e3d7",
+            "SR": "6ab3b6e438933b6963e9168529a3b9ede84e58bbe5ceb33a8753be3571f38c5d"
+          }
+        },
+        "missing": [
+          "BL",
+          "BR"
+        ],
+        "extra": [
+          "SL",
+          "SR"
+        ],
+        "changed": []
+      }
+    },
+    {
+      "layout": "quad",
+      "frames": 128,
+      "case": "swapped",
+      "same_pcm_bytes": false,
+      "same_unordered_channel_hashes": true,
+      "receipt": {
+        "accepted": false,
+        "observed": {
+          "rate": 48000,
+          "frames": 128,
+          "roles": [
+            "FL",
+            "FR",
+            "BL",
+            "BR"
+          ],
+          "role_sha256": {
+            "FL": "18e44d95d24096a2823166e8667b01690a6b73b4c58f6c335a8df13de27306be",
+            "FR": "418304ca6e4f7eba14b12f0566453155bb89810de01b327b446741574561f089",
+            "BL": "7755f7f497fe85120892407113fc1c4e8d14e06495e3a74f7a7539ec4645e3d7",
+            "BR": "6ab3b6e438933b6963e9168529a3b9ede84e58bbe5ceb33a8753be3571f38c5d"
+          }
+        },
+        "missing": [],
+        "extra": [],
+        "changed": [
+          "FL",
+          "FR"
+        ]
+      }
+    },
+    {
+      "layout": "5.1",
+      "frames": 31,
+      "case": "correct",
+      "same_pcm_bytes": true,
+      "same_unordered_channel_hashes": true,
+      "receipt": {
+        "accepted": true,
+        "observed": {
+          "rate": 48000,
+          "frames": 31,
+          "roles": [
+            "FL",
+            "FR",
+            "FC",
+            "LFE",
+            "BL",
+            "BR"
+          ],
+          "role_sha256": {
+            "FL": "2812dcfd05c01e578e792cb0083f1e87c88e69fa6ed72559be61f3525b47beee",
+            "FR": "6491c5f29f2aec667ddbe785efb8f7626dca3af62af3787d46d41c633c451c3f",
+            "FC": "d6b77f2c07cfcee3e5287aa707cfe71520188d288116839177f2a2ca2a0d3ec6",
+            "LFE": "6c4fc82e922ca7e506f8ea72dc6f1c29b0065bdd61a182f99345f0aafec3ef56",
+            "BL": "d8a13dbc89f9fdb7211be3c4ac6c3a9affde5fba7694026b1196993ab2f96055",
+            "BR": "3b3c236e085a1f8af1ddc7205299e8be642ab7e5e597cf681ba6e52e545285d9"
+          }
+        },
+        "missing": [],
+        "extra": [],
+        "changed": []
+      }
+    },
+    {
+      "layout": "5.1",
+      "frames": 31,
+      "case": "relabeled",
+      "same_pcm_bytes": true,
+      "same_unordered_channel_hashes": true,
+      "receipt": {
+        "accepted": false,
+        "observed": {
+          "rate": 48000,
+          "frames": 31,
+          "roles": [
+            "FL",
+            "FR",
+            "FC",
+            "LFE",
+            "SL",
+            "SR"
+          ],
+          "role_sha256": {
+            "FL": "2812dcfd05c01e578e792cb0083f1e87c88e69fa6ed72559be61f3525b47beee",
+            "FR": "6491c5f29f2aec667ddbe785efb8f7626dca3af62af3787d46d41c633c451c3f",
+            "FC": "d6b77f2c07cfcee3e5287aa707cfe71520188d288116839177f2a2ca2a0d3ec6",
+            "LFE": "6c4fc82e922ca7e506f8ea72dc6f1c29b0065bdd61a182f99345f0aafec3ef56",
+            "SL": "d8a13dbc89f9fdb7211be3c4ac6c3a9affde5fba7694026b1196993ab2f96055",
+            "SR": "3b3c236e085a1f8af1ddc7205299e8be642ab7e5e597cf681ba6e52e545285d9"
+          }
+        },
+        "missing": [
+          "BL",
+          "BR"
+        ],
+        "extra": [
+          "SL",
+          "SR"
+        ],
+        "changed": []
+      }
+    },
+    {
+      "layout": "5.1",
+      "frames": 31,
+      "case": "swapped",
+      "same_pcm_bytes": false,
+      "same_unordered_channel_hashes": true,
+      "receipt": {
+        "accepted": false,
+        "observed": {
+          "rate": 48000,
+          "frames": 31,
+          "roles": [
+            "FL",
+            "FR",
+            "FC",
+            "LFE",
+            "BL",
+            "BR"
+          ],
+          "role_sha256": {
+            "FL": "6491c5f29f2aec667ddbe785efb8f7626dca3af62af3787d46d41c633c451c3f",
+            "FR": "2812dcfd05c01e578e792cb0083f1e87c88e69fa6ed72559be61f3525b47beee",
+            "FC": "d6b77f2c07cfcee3e5287aa707cfe71520188d288116839177f2a2ca2a0d3ec6",
+            "LFE": "6c4fc82e922ca7e506f8ea72dc6f1c29b0065bdd61a182f99345f0aafec3ef56",
+            "BL": "d8a13dbc89f9fdb7211be3c4ac6c3a9affde5fba7694026b1196993ab2f96055",
+            "BR": "3b3c236e085a1f8af1ddc7205299e8be642ab7e5e597cf681ba6e52e545285d9"
+          }
+        },
+        "missing": [],
+        "extra": [],
+        "changed": [
+          "FL",
+          "FR"
+        ]
+      }
+    },
+    {
+      "layout": "5.1",
+      "frames": 128,
+      "case": "correct",
+      "same_pcm_bytes": true,
+      "same_unordered_channel_hashes": true,
+      "receipt": {
+        "accepted": true,
+        "observed": {
+          "rate": 48000,
+          "frames": 128,
+          "roles": [
+            "FL",
+            "FR",
+            "FC",
+            "LFE",
+            "BL",
+            "BR"
+          ],
+          "role_sha256": {
+            "FL": "418304ca6e4f7eba14b12f0566453155bb89810de01b327b446741574561f089",
+            "FR": "18e44d95d24096a2823166e8667b01690a6b73b4c58f6c335a8df13de27306be",
+            "FC": "7755f7f497fe85120892407113fc1c4e8d14e06495e3a74f7a7539ec4645e3d7",
+            "LFE": "6ab3b6e438933b6963e9168529a3b9ede84e58bbe5ceb33a8753be3571f38c5d",
+            "BL": "7d22eaee45d8c360e24f06bfa4c166575d449aadb6896d39bc1c1335c1511f86",
+            "BR": "e3e76afbc4fab45de01471b6250cd79961c18c8d5721a87b812f6937d19f2995"
+          }
+        },
+        "missing": [],
+        "extra": [],
+        "changed": []
+      }
+    },
+    {
+      "layout": "5.1",
+      "frames": 128,
+      "case": "relabeled",
+      "same_pcm_bytes": true,
+      "same_unordered_channel_hashes": true,
+      "receipt": {
+        "accepted": false,
+        "observed": {
+          "rate": 48000,
+          "frames": 128,
+          "roles": [
+            "FL",
+            "FR",
+            "FC",
+            "LFE",
+            "SL",
+            "SR"
+          ],
+          "role_sha256": {
+            "FL": "418304ca6e4f7eba14b12f0566453155bb89810de01b327b446741574561f089",
+            "FR": "18e44d95d24096a2823166e8667b01690a6b73b4c58f6c335a8df13de27306be",
+            "FC": "7755f7f497fe85120892407113fc1c4e8d14e06495e3a74f7a7539ec4645e3d7",
+            "LFE": "6ab3b6e438933b6963e9168529a3b9ede84e58bbe5ceb33a8753be3571f38c5d",
+            "SL": "7d22eaee45d8c360e24f06bfa4c166575d449aadb6896d39bc1c1335c1511f86",
+            "SR": "e3e76afbc4fab45de01471b6250cd79961c18c8d5721a87b812f6937d19f2995"
+          }
+        },
+        "missing": [
+          "BL",
+          "BR"
+        ],
+        "extra": [
+          "SL",
+          "SR"
+        ],
+        "changed": []
+      }
+    },
+    {
+      "layout": "5.1",
+      "frames": 128,
+      "case": "swapped",
+      "same_pcm_bytes": false,
+      "same_unordered_channel_hashes": true,
+      "receipt": {
+        "accepted": false,
+        "observed": {
+          "rate": 48000,
+          "frames": 128,
+          "roles": [
+            "FL",
+            "FR",
+            "FC",
+            "LFE",
+            "BL",
+            "BR"
+          ],
+          "role_sha256": {
+            "FL": "18e44d95d24096a2823166e8667b01690a6b73b4c58f6c335a8df13de27306be",
+            "FR": "418304ca6e4f7eba14b12f0566453155bb89810de01b327b446741574561f089",
+            "FC": "7755f7f497fe85120892407113fc1c4e8d14e06495e3a74f7a7539ec4645e3d7",
+            "LFE": "6ab3b6e438933b6963e9168529a3b9ede84e58bbe5ceb33a8753be3571f38c5d",
+            "BL": "7d22eaee45d8c360e24f06bfa4c166575d449aadb6896d39bc1c1335c1511f86",
+            "BR": "e3e76afbc4fab45de01471b6250cd79961c18c8d5721a87b812f6937d19f2995"
+          }
+        },
+        "missing": [],
+        "extra": [],
+        "changed": [
+          "FL",
+          "FR"
+        ]
+      }
+    },
+    {
+      "layout": "7.1",
+      "frames": 31,
+      "case": "correct",
+      "same_pcm_bytes": true,
+      "same_unordered_channel_hashes": true,
+      "receipt": {
+        "accepted": true,
+        "observed": {
+          "rate": 48000,
+          "frames": 31,
+          "roles": [
+            "FL",
+            "FR",
+            "FC",
+            "LFE",
+            "BL",
+            "BR",
+            "SL",
+            "SR"
+          ],
+          "role_sha256": {
+            "FL": "2812dcfd05c01e578e792cb0083f1e87c88e69fa6ed72559be61f3525b47beee",
+            "FR": "6491c5f29f2aec667ddbe785efb8f7626dca3af62af3787d46d41c633c451c3f",
+            "FC": "d6b77f2c07cfcee3e5287aa707cfe71520188d288116839177f2a2ca2a0d3ec6",
+            "LFE": "6c4fc82e922ca7e506f8ea72dc6f1c29b0065bdd61a182f99345f0aafec3ef56",
+            "BL": "d8a13dbc89f9fdb7211be3c4ac6c3a9affde5fba7694026b1196993ab2f96055",
+            "BR": "3b3c236e085a1f8af1ddc7205299e8be642ab7e5e597cf681ba6e52e545285d9",
+            "SL": "215f92cd7eac5c4551fb36982dc983da9b3737fb473cc34df2266661b140ce28",
+            "SR": "900bbaf8faac56cee214f08798c1bb164b285c640774c8a409df2e60c442afc2"
+          }
+        },
+        "missing": [],
+        "extra": [],
+        "changed": []
+      }
+    },
+    {
+      "layout": "7.1",
+      "frames": 31,
+      "case": "relabeled",
+      "same_pcm_bytes": true,
+      "same_unordered_channel_hashes": true,
+      "receipt": {
+        "accepted": false,
+        "observed": {
+          "rate": 48000,
+          "frames": 31,
+          "roles": [
+            "FL",
+            "FR",
+            "FC",
+            "LFE",
+            "BL",
+            "BR",
+            "FLC",
+            "FRC"
+          ],
+          "role_sha256": {
+            "FL": "2812dcfd05c01e578e792cb0083f1e87c88e69fa6ed72559be61f3525b47beee",
+            "FR": "6491c5f29f2aec667ddbe785efb8f7626dca3af62af3787d46d41c633c451c3f",
+            "FC": "d6b77f2c07cfcee3e5287aa707cfe71520188d288116839177f2a2ca2a0d3ec6",
+            "LFE": "6c4fc82e922ca7e506f8ea72dc6f1c29b0065bdd61a182f99345f0aafec3ef56",
+            "BL": "d8a13dbc89f9fdb7211be3c4ac6c3a9affde5fba7694026b1196993ab2f96055",
+            "BR": "3b3c236e085a1f8af1ddc7205299e8be642ab7e5e597cf681ba6e52e545285d9",
+            "FLC": "215f92cd7eac5c4551fb36982dc983da9b3737fb473cc34df2266661b140ce28",
+            "FRC": "900bbaf8faac56cee214f08798c1bb164b285c640774c8a409df2e60c442afc2"
+          }
+        },
+        "missing": [
+          "SL",
+          "SR"
+        ],
+        "extra": [
+          "FLC",
+          "FRC"
+        ],
+        "changed": []
+      }
+    },
+    {
+      "layout": "7.1",
+      "frames": 31,
+      "case": "swapped",
+      "same_pcm_bytes": false,
+      "same_unordered_channel_hashes": true,
+      "receipt": {
+        "accepted": false,
+        "observed": {
+          "rate": 48000,
+          "frames": 31,
+          "roles": [
+            "FL",
+            "FR",
+            "FC",
+            "LFE",
+            "BL",
+            "BR",
+            "SL",
+            "SR"
+          ],
+          "role_sha256": {
+            "FL": "6491c5f29f2aec667ddbe785efb8f7626dca3af62af3787d46d41c633c451c3f",
+            "FR": "2812dcfd05c01e578e792cb0083f1e87c88e69fa6ed72559be61f3525b47beee",
+            "FC": "d6b77f2c07cfcee3e5287aa707cfe71520188d288116839177f2a2ca2a0d3ec6",
+            "LFE": "6c4fc82e922ca7e506f8ea72dc6f1c29b0065bdd61a182f99345f0aafec3ef56",
+            "BL": "d8a13dbc89f9fdb7211be3c4ac6c3a9affde5fba7694026b1196993ab2f96055",
+            "BR": "3b3c236e085a1f8af1ddc7205299e8be642ab7e5e597cf681ba6e52e545285d9",
+            "SL": "215f92cd7eac5c4551fb36982dc983da9b3737fb473cc34df2266661b140ce28",
+            "SR": "900bbaf8faac56cee214f08798c1bb164b285c640774c8a409df2e60c442afc2"
+          }
+        },
+        "missing": [],
+        "extra": [],
+        "changed": [
+          "FL",
+          "FR"
+        ]
+      }
+    },
+    {
+      "layout": "7.1",
+      "frames": 128,
+      "case": "correct",
+      "same_pcm_bytes": true,
+      "same_unordered_channel_hashes": true,
+      "receipt": {
+        "accepted": true,
+        "observed": {
+          "rate": 48000,
+          "frames": 128,
+          "roles": [
+            "FL",
+            "FR",
+            "FC",
+            "LFE",
+            "BL",
+            "BR",
+            "SL",
+            "SR"
+          ],
+          "role_sha256": {
+            "FL": "418304ca6e4f7eba14b12f0566453155bb89810de01b327b446741574561f089",
+            "FR": "18e44d95d24096a2823166e8667b01690a6b73b4c58f6c335a8df13de27306be",
+            "FC": "7755f7f497fe85120892407113fc1c4e8d14e06495e3a74f7a7539ec4645e3d7",
+            "LFE": "6ab3b6e438933b6963e9168529a3b9ede84e58bbe5ceb33a8753be3571f38c5d",
+            "BL": "7d22eaee45d8c360e24f06bfa4c166575d449aadb6896d39bc1c1335c1511f86",
+            "BR": "e3e76afbc4fab45de01471b6250cd79961c18c8d5721a87b812f6937d19f2995",
+            "SL": "2ce57967d2d921b6d0dd2ebe04f700b97088e26fdf3d12992a69b5b8bbfc487c",
+            "SR": "311209285b2debd18b1028c3f93171818ce81a62feb76342b6fa8c121ce1ce0b"
+          }
+        },
+        "missing": [],
+        "extra": [],
+        "changed": []
+      }
+    },
+    {
+      "layout": "7.1",
+      "frames": 128,
+      "case": "relabeled",
+      "same_pcm_bytes": true,
+      "same_unordered_channel_hashes": true,
+      "receipt": {
+        "accepted": false,
+        "observed": {
+          "rate": 48000,
+          "frames": 128,
+          "roles": [
+            "FL",
+            "FR",
+            "FC",
+            "LFE",
+            "BL",
+            "BR",
+            "FLC",
+            "FRC"
+          ],
+          "role_sha256": {
+            "FL": "418304ca6e4f7eba14b12f0566453155bb89810de01b327b446741574561f089",
+            "FR": "18e44d95d24096a2823166e8667b01690a6b73b4c58f6c335a8df13de27306be",
+            "FC": "7755f7f497fe85120892407113fc1c4e8d14e06495e3a74f7a7539ec4645e3d7",
+            "LFE": "6ab3b6e438933b6963e9168529a3b9ede84e58bbe5ceb33a8753be3571f38c5d",
+            "BL": "7d22eaee45d8c360e24f06bfa4c166575d449aadb6896d39bc1c1335c1511f86",
+            "BR": "e3e76afbc4fab45de01471b6250cd79961c18c8d5721a87b812f6937d19f2995",
+            "FLC": "2ce57967d2d921b6d0dd2ebe04f700b97088e26fdf3d12992a69b5b8bbfc487c",
+            "FRC": "311209285b2debd18b1028c3f93171818ce81a62feb76342b6fa8c121ce1ce0b"
+          }
+        },
+        "missing": [
+          "SL",
+          "SR"
+        ],
+        "extra": [
+          "FLC",
+          "FRC"
+        ],
+        "changed": []
+      }
+    },
+    {
+      "layout": "7.1",
+      "frames": 128,
+      "case": "swapped",
+      "same_pcm_bytes": false,
+      "same_unordered_channel_hashes": true,
+      "receipt": {
+        "accepted": false,
+        "observed": {
+          "rate": 48000,
+          "frames": 128,
+          "roles": [
+            "FL",
+            "FR",
+            "FC",
+            "LFE",
+            "BL",
+            "BR",
+            "SL",
+            "SR"
+          ],
+          "role_sha256": {
+            "FL": "18e44d95d24096a2823166e8667b01690a6b73b4c58f6c335a8df13de27306be",
+            "FR": "418304ca6e4f7eba14b12f0566453155bb89810de01b327b446741574561f089",
+            "FC": "7755f7f497fe85120892407113fc1c4e8d14e06495e3a74f7a7539ec4645e3d7",
+            "LFE": "6ab3b6e438933b6963e9168529a3b9ede84e58bbe5ceb33a8753be3571f38c5d",
+            "BL": "7d22eaee45d8c360e24f06bfa4c166575d449aadb6896d39bc1c1335c1511f86",
+            "BR": "e3e76afbc4fab45de01471b6250cd79961c18c8d5721a87b812f6937d19f2995",
+            "SL": "2ce57967d2d921b6d0dd2ebe04f700b97088e26fdf3d12992a69b5b8bbfc487c",
+            "SR": "311209285b2debd18b1028c3f93171818ce81a62feb76342b6fa8c121ce1ce0b"
+          }
+        },
+        "missing": [],
+        "extra": [],
+        "changed": [
+          "FL",
+          "FR"
+        ]
+      }
+    }
+  ]
+}
