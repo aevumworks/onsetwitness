@@ -1,0 +1,56 @@
+[
+  {
+    "layout": "quad",
+    "frames": 31,
+    "stems": 4,
+    "exact": true,
+    "swap_rejected": true,
+    "omission_rejected": true,
+    "overwrite_refused": true
+  },
+  {
+    "layout": "quad",
+    "frames": 128,
+    "stems": 4,
+    "exact": true,
+    "swap_rejected": true,
+    "omission_rejected": true,
+    "overwrite_refused": true
+  },
+  {
+    "layout": "5.1",
+    "frames": 31,
+    "stems": 6,
+    "exact": true,
+    "swap_rejected": true,
+    "omission_rejected": true,
+    "overwrite_refused": true
+  },
+  {
+    "layout": "5.1",
+    "frames": 128,
+    "stems": 6,
+    "exact": true,
+    "swap_rejected": true,
+    "omission_rejected": true,
+    "overwrite_refused": true
+  },
+  {
+    "layout": "7.1",
+    "frames": 31,
+    "stems": 8,
+    "exact": true,
+    "swap_rejected": true,
+    "omission_rejected": true,
+    "overwrite_refused": true
+  },
+  {
+    "layout": "7.1",
+    "frames": 128,
+    "stems": 8,
+    "exact": true,
+    "swap_rejected": true,
+    "omission_rejected": true,
+    "overwrite_refused": true
+  }
+]

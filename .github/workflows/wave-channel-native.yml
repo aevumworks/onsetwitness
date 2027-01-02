@@ -1,7 +1,7 @@
 name: Native multichannel WAV role receipt
 on:
   push:
-    paths: ['wave_channel*.py','test_wave_channel_roster.py','wave-channel-*-observed.json','.github/workflows/wave-channel-native.yml']
+    paths: ['wave_channel*.py','test_wave_channel_roster.py','wave-channel-*-observed.json','wave_stem*.py','test_wave_stem_pack.py','wave-stem-observed.json','.github/workflows/wave-channel-native.yml']
   pull_request:
 permissions:
   contents: read
@@ -16,9 +16,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -S -B -m unittest test_wave_channel_roster
+      - run: python -S -B -m unittest test_wave_channel_roster test_wave_stem_pack
       - run: python -m pip install imageio-ffmpeg==0.6.0
       - run: |
           ffmpeg=$(python -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())")
           python -S -B wave_channel_native.py "$ffmpeg" > actual.json
           cmp actual.json wave-channel-702-observed.json
+          python -S -B wave_stem_native.py "$ffmpeg" > stem-actual.json
+          cmp stem-actual.json wave-stem-observed.json

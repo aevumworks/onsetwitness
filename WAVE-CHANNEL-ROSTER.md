@@ -37,3 +37,31 @@ python -S wave_channel_native.py /path/to/ffmpeg
 Exit 0 accepts; 1 differs; 2 refuses unsupported or unavailable evidence.
 This is not audio rendering, subjective quality, loudness, acoustic
 speaker calibration, or support for general WAV metadata/other codecs.
+
+## Export exact named mono stems
+
+Use an independently prepared approval JSON with exactly two members:
+`source_sha256` (the SHA-256 of the approved full WAV bytes) and
+`roster` (the independently approved rate, frames, ordered roles and
+per-role sample digests used above). Pin the approval's bytes independently.
+
+    python -B wave_stem_pack.py produce source.wav approval.json stems.zip --approval-sha256 APPROVED_SHA
+    python -B wave_stem_pack.py verify source.wav approval.json stems.zip --approval-sha256 APPROVED_SHA
+
+Production needs FFmpeg; verification needs only Python 3.10+. The producer
+stages a private copy of the approved input, explicitly maps every physical
+channel index and reviews complete mono PCM16 bytes before publishing one
+ZIP using an exclusive hard link on the same filesystem. An existing
+destination is never overwritten. Filesystems without hard links fail
+rather than falling back to replace. ZIP labels and the pinned manifest
+bind the original speaker roles; a mono WAV's own layout does not preserve
+the original speaker identity. The receiver must retain the independent
+approval and original source to verify.
+
+Native replay uses invented integer markers (not music). FFmpeg 7.1.6 and
+pinned 7.0.2 each produce six packs (quad, 5.1, 7.1 at two frame counts):
+36 exact stems per version, six label swaps and six omissions rejected,
+six overwrite attempts refused. Reproduce:
+`python -S -B wave_stem_native.py /path/to/ffmpeg`.
+The bounded tool does not preserve every optional WAV metadata field,
+claim perceptual equivalence, perform mixing, or guarantee crash durability.
