@@ -1,0 +1,31 @@
+name: Native raw PCM wrapper
+on:
+  push:
+    paths: ['raw_pcm_wrap*.py','test_raw_pcm_wrap.py','raw-pcm-*-observed.json','RAW-PCM-WRAP.md','.github/workflows/raw-pcm-wrap.yml']
+  pull_request:
+    paths: ['raw_pcm_wrap*.py','test_raw_pcm_wrap.py','raw-pcm-*-observed.json','RAW-PCM-WRAP.md','.github/workflows/raw-pcm-wrap.yml']
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      matrix:
+        include:
+          - version: '0.13.1'
+            capture: raw-pcm-0131-observed.json
+          - version: '0.14.0'
+            capture: raw-pcm-0140-observed.json
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -S -B -m unittest test_raw_pcm_wrap
+      - run: |
+          python -m pip install soundfile==${{ matrix.version }} numpy==2.6.0
+          python -B raw_pcm_wrap_native.py > actual.json
+          cmp actual.json ${{ matrix.capture }}

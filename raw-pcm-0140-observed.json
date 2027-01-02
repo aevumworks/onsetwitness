@@ -1,0 +1,33 @@
+{
+  "cases": 120,
+  "deliveries": [
+    {
+      "encoding": "PCM_U8",
+      "existing_refused": true,
+      "wave": "63c9823106b09f7ced0c7425c79cb88906453d337b246fbd2d664a8974fc939c"
+    },
+    {
+      "encoding": "PCM_S8",
+      "existing_refused": true,
+      "wave": "d0feabaec5f2ba4a9e8762bed9a39b8945325c43a4377f1830900bfb8ddcb7dd"
+    },
+    {
+      "encoding": "PCM_16",
+      "existing_refused": true,
+      "wave": "c528d770ad1716a8b934c389847f9d76e630c34d714201d0f656572c4272db86"
+    },
+    {
+      "encoding": "PCM_24",
+      "existing_refused": true,
+      "wave": "5ad8da40498b568e5c60fe01b524b3cf65b47b221899dde1bff5ddbf9e94e02c"
+    },
+    {
+      "encoding": "PCM_32",
+      "existing_refused": true,
+      "wave": "9b263fb51998947eecf90638f5f75fc6c3b327ef4eb3c575a4e167166a7ac725"
+    }
+  ],
+  "libsndfile": "1.2.2",
+  "records_sha256": "fb9dc9e6985f20d817e59d045423798d26f3a0b3791f13f93c52b789a5f49089",
+  "soundfile": "0.14.0"
+}

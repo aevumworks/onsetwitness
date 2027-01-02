@@ -1,5 +1,7 @@
 # OnsetWitness
 
+[Raw PCM wrapper](RAW-PCM-WRAP.md): exact declared integer samples, complete frames and independent WAVE readback.
+
 [![Verify audio receipts](https://github.com/aevumworks/onsetwitness/actions/workflows/test.yml/badge.svg)](https://github.com/aevumworks/onsetwitness/actions/workflows/test.yml)
 
 **Two clips can contain exactly the same samples and have the same peak and
