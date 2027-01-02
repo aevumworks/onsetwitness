@@ -1,0 +1,23 @@
+name: Native bounded voice clock
+on:
+  push:
+    paths: ['bounded_voice_clock*.py','test_bounded_voice_clock.py','bounded-voice-clock-observed.json','BOUNDED-VOICE-CLOCK.md','.github/workflows/bounded-voice-clock.yml']
+  pull_request:
+    paths: ['bounded_voice_clock*.py','test_bounded_voice_clock.py','bounded-voice-clock-observed.json','BOUNDED-VOICE-CLOCK.md','.github/workflows/bounded-voice-clock.yml']
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -S -B -m unittest test_bounded_voice_clock
+      - run: |
+          python -S -B bounded_voice_clock_native.py > actual.json
+          cmp actual.json bounded-voice-clock-observed.json

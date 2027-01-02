@@ -1,0 +1,45 @@
+{
+  "clock": "one local monotonic clock with injected worker offsets",
+  "rows": [
+    {
+      "actual_roundtrips": 8,
+      "all_bounds_contain_injected_offset": true,
+      "injected_offset_ns": 0,
+      "synthetic_event_verdicts": [
+        "early",
+        "at-or-after",
+        "inconclusive"
+      ]
+    },
+    {
+      "actual_roundtrips": 8,
+      "all_bounds_contain_injected_offset": true,
+      "injected_offset_ns": 123456789,
+      "synthetic_event_verdicts": [
+        "early",
+        "at-or-after",
+        "inconclusive"
+      ]
+    },
+    {
+      "actual_roundtrips": 8,
+      "all_bounds_contain_injected_offset": true,
+      "injected_offset_ns": -7654321,
+      "synthetic_event_verdicts": [
+        "early",
+        "at-or-after",
+        "inconclusive"
+      ]
+    },
+    {
+      "actual_roundtrips": 8,
+      "all_bounds_contain_injected_offset": true,
+      "injected_offset_ns": 1000000000,
+      "synthetic_event_verdicts": [
+        "early",
+        "at-or-after",
+        "inconclusive"
+      ]
+    }
+  ]
+}

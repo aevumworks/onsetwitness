@@ -1,5 +1,7 @@
 # OnsetWitness
 
+[Bounded voice clock receipt](BOUNDED-VOICE-CLOCK.md): distinguish provably early, at-or-after and ambiguous receiver markers across approved clock bounds.
+
 [Raw PCM wrapper](RAW-PCM-WRAP.md): exact declared integer samples, complete frames and independent WAVE readback.
 
 [![Verify audio receipts](https://github.com/aevumworks/onsetwitness/actions/workflows/test.yml/badge.svg)](https://github.com/aevumworks/onsetwitness/actions/workflows/test.yml)
